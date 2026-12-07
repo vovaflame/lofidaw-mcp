@@ -33,7 +33,10 @@ test('without the app: handshake, every tool and a clear error on calls', async 
   assert.strictEqual(out[0].result.protocolVersion, '2025-06-18');
   assert.ok(out[0].result.instructions.includes('get_project'));
   const tools = out[1].result.tools;
-  assert.ok(tools.length >= 70);
+  assert.ok(tools.length >= 40 && tools.length <= 45, `${tools.length} tools`);
+  for (const t of tools.filter((t) => t.inputSchema.properties.action && t.description.includes('\n'))) {
+    assert.deepStrictEqual(t.inputSchema.required, ['action'], t.name);
+  }
   for (const t of tools) assert.ok(t.name && t.description && t.inputSchema && t.inputSchema.type === 'object', t.name);
   assert.strictEqual(new Set(tools.map((t) => t.name)).size, tools.length, 'names are unique');
   assert.strictEqual(out[2].result.isError, true);
