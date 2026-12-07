@@ -1,0 +1,26 @@
+{
+  "manifest_version": "0.3",
+  "name": "lofidaw",
+  "display_name": "Lofi DAW",
+  "version": "1.0.0",
+  "description": "Make lofi and boom bap beats by talking: Claude edits the song open in Lofi DAW.",
+  "long_description": "Claude writes notes, drums and chords, arranges sections, picks sounds, adds effects, mixes and masters the song you have open in Lofi DAW, a free beat-making app for Mac. Nothing is generated: every sound comes from your own instruments and samples. Every edit can be undone with ⌘Z. Lofi DAW has to be installed and open.",
+  "author": { "name": "Lofi DAW", "email": "support@lofidaw.com", "url": "https://lofidaw.com" },
+  "homepage": "https://lofidaw.com/mcp",
+  "documentation": "https://github.com/vovaflame/lofidaw-mcp",
+  "support": "https://lofidaw.com/#support",
+  "icon": "icon.png",
+  "server": {
+    "type": "binary",
+    "entry_point": "server/launch.sh",
+    "mcp_config": {
+      "command": "/bin/sh",
+      "args": ["${__dirname}/server/launch.sh"],
+      "env": {}
+    }
+  },
+  "tools_generated": true,
+  "keywords": ["music", "daw", "lofi", "boom bap", "beats", "audio", "macos"],
+  "license": "MIT",
+  "compatibility": { "platforms": ["darwin"] }
+}
