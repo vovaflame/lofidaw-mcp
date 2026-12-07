@@ -2,6 +2,8 @@
 
 # Lofi DAW MCP server
 
+[![vovaflame/lofidaw-mcp MCP server](https://glama.ai/mcp/servers/vovaflame/lofidaw-mcp/badges/score.svg)](https://glama.ai/mcp/servers/vovaflame/lofidaw-mcp)
+
 The MCP connector for [Lofi DAW](https://lofidaw.com), a beat-making app for macOS built for lofi hip hop and boom bap. It is free during the Early Access beta.
 
 With it, Claude Desktop, Claude Code, Codex or any other MCP client can work on the song you have open in Lofi DAW. The agent writes notes, drum patterns and chords, arranges sections, picks sounds and kits, adds effects, mixes and masters, and exports the song. You ask in plain words, for example: *"Make the hook darker, add vinyl and mix it dusty."*
