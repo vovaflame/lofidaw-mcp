@@ -2,8 +2,8 @@ MIT License
 
 Copyright (c) 2026 Lofi DAW
 
-This license covers the files in this repository (the MCP connector: launcher,
-manifest and docs). It does not cover the Lofi DAW app itself, which is
+This license covers the files in this repository (the MCP server, manifest
+and docs). It does not cover the Lofi DAW app itself, which is
 distributed under its own EULA at https://lofidaw.com/eula.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy

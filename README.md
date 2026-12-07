@@ -13,7 +13,11 @@ The agent never generates audio. Every sound comes from your own instruments, ki
 - macOS 26 or later on Apple silicon (M1 or newer)
 - [Lofi DAW](https://lofidaw.com/download) installed and open
 
-The server runs locally over stdio. It is built into the app (`Lofi DAW.app/Contents/MacOS/LofiDAW --mcp`); this repository holds the launcher, the Claude Desktop extension and the registry metadata. The app itself is not open source.
+## How it works
+
+This repository is the open-source MCP server for Lofi DAW: a small stdio server in Node (no dependencies, [`server/index.js`](server/index.js)). The Lofi DAW app serves a local API on `http://127.0.0.1:47863/mcp`, and this server relays every MCP request to it, so the agent edits the song you have open. Nothing leaves your Mac.
+
+When Lofi DAW is not running, the server still answers the handshake and lists all tools from [`server/tools.json`](server/tools.json), and a tool call returns "Lofi DAW is not open". Set `LOFIDAW_MCP_URL` to use another address. The Lofi DAW app itself is not open source.
 
 ## Setup
 
@@ -24,13 +28,13 @@ The quickest way: open Lofi DAW, go to **Settings › AI** and press the Claude 
 ### Claude Code
 
 ```bash
-claude mcp add lofidaw -- "/Applications/Lofi DAW.app/Contents/MacOS/LofiDAW" --mcp
+claude mcp add lofidaw -- npx -y github:vovaflame/lofidaw-mcp
 ```
 
 ### Codex
 
 ```bash
-codex mcp add lofidaw -- "/Applications/Lofi DAW.app/Contents/MacOS/LofiDAW" --mcp
+codex mcp add lofidaw -- npx -y github:vovaflame/lofidaw-mcp
 ```
 
 ### Any other MCP client
@@ -39,11 +43,22 @@ codex mcp add lofidaw -- "/Applications/Lofi DAW.app/Contents/MacOS/LofiDAW" --m
 {
   "mcpServers": {
     "lofidaw": {
-      "command": "/Applications/Lofi DAW.app/Contents/MacOS/LofiDAW",
-      "args": ["--mcp"]
+      "command": "npx",
+      "args": ["-y", "github:vovaflame/lofidaw-mcp"]
     }
   }
 }
+```
+
+Clients that speak Streamable HTTP can also connect to `http://127.0.0.1:47863/mcp` directly while Lofi DAW is open.
+
+### From source
+
+```bash
+git clone https://github.com/vovaflame/lofidaw-mcp
+cd lofidaw-mcp
+npm test
+node server/index.js
 ```
 
 ## Tools
@@ -175,10 +190,10 @@ codex mcp add lofidaw -- "/Applications/Lofi DAW.app/Contents/MacOS/LofiDAW" --m
 
 Questions or bugs: support@lofidaw.com
 
-## Building the extension
+## Development
 
-`./build.sh` zips `connect/` into `dist/lofidaw-mcp.mcpb` and prints its SHA-256 for `server.json`.
+`npm test` runs the tests: the offline tool list and relaying to a mock of the app (JSON and SSE answers, session id). `scripts/update-tools.sh` refreshes `server/tools.json` from the installed app. `./build.sh` packs the Claude Desktop extension into `dist/lofidaw-mcp.mcpb` and writes its SHA-256 into `server.json`. A tag `v*` publishes `server.json` to the official MCP Registry.
 
 ## License
 
-The connector files in this repository are MIT licensed. The Lofi DAW app is covered by its own [EULA](https://lofidaw.com/eula).
+This MCP server and the other files in this repository are MIT licensed. The Lofi DAW app is covered by its own [EULA](https://lofidaw.com/eula).
