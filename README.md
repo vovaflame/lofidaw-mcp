@@ -4,6 +4,10 @@
 
 [![vovaflame/lofidaw-mcp MCP server](https://glama.ai/mcp/servers/vovaflame/lofidaw-mcp/badges/score.svg)](https://glama.ai/mcp/servers/vovaflame/lofidaw-mcp)
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-7C5CF0)](LICENSE)
+[![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.vovaflame%2Flofidaw-7C5CF0)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.vovaflame/lofidaw)
+[![MCPpedia](https://mcppedia.com/badge/vovaflame-lofidaw-mcp.svg)](https://mcppedia.com/servers/vovaflame-lofidaw-mcp)
+
 The MCP connector for [Lofi DAW](https://lofidaw.com), a beat-making app for macOS built for lofi hip hop and boom bap. It is free during the Early Access beta.
 
 With it, Claude Desktop, Claude Code, Codex or any other MCP client can work on the song you have open in Lofi DAW. The agent writes notes, drum patterns and chords, arranges sections, picks sounds and kits, adds effects, mixes and masters, and exports the song. You ask in plain words, for example: *"Make the hook darker, add vinyl and mix it dusty."*
@@ -53,6 +57,21 @@ codex mcp add lofidaw -- npx -y github:vovaflame/lofidaw-mcp
 ```
 
 Clients that speak Streamable HTTP can also connect to `http://127.0.0.1:47863/mcp` directly while Lofi DAW is open.
+
+### Docker
+
+The image `ghcr.io/vovaflame/lofidaw-mcp` runs the same server. Lofi DAW still runs on the Mac, and the container reaches it through Docker Desktop:
+
+```json
+{
+  "mcpServers": {
+    "lofidaw": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "-e", "LOFIDAW_MCP_URL=http://host.docker.internal:47863/mcp", "ghcr.io/vovaflame/lofidaw-mcp"]
+    }
+  }
+}
+```
 
 ### From source
 
@@ -139,6 +158,23 @@ node server/index.js
 | `export` | `song`, `for_daws` | Bounce the song to an audio file, or export it for other DAWs. |
 | `settings` | `get`, `set`, `open` | App settings: read them all, change one, or show the Settings window. |
 
+## Configuration
+
+| Variable | Default | What it does |
+|---|---|---|
+| `LOFIDAW_MCP_URL` | `http://127.0.0.1:47863/mcp` | Address of the app's local MCP endpoint. |
+| `LOFIDAW_MCP_TIMEOUT_MS` | `120000` | How long one request may take, in milliseconds (mixing and stem separation take a while). |
+
+## Security and privacy
+
+- Local only. The server talks to one address, the Lofi DAW app on `127.0.0.1`, and the app accepts connections only from this Mac and rejects web pages from other origins.
+- No accounts, API keys or telemetry in this server, and no npm dependencies.
+- Tools are annotated: read tools are marked `readOnlyHint`, tools that delete or overwrite (delete a track, remove a section, open or save a project, export) are marked `destructiveHint`, so clients can ask before running them.
+- Every edit to the song can be undone in the app with ⌘Z or with the `history` tool.
+- File paths the agent gives (samples to import, export folders) are read or written only on your Mac, by the app, with your user's permissions.
+
+Report a vulnerability privately: see [SECURITY.md](SECURITY.md).
+
 ## Learn more
 
 - [A DAW your AI agent can drive](https://lofidaw.com/mcp)
@@ -149,7 +185,7 @@ Questions or bugs: support@lofidaw.com
 
 ## Development
 
-`npm test` runs the tests: the offline tool list and relaying to a mock of the app (JSON and SSE answers, session id). `scripts/update-tools.sh` refreshes `server/tools.json` from the installed app. `./build.sh` packs the Claude Desktop extension into `dist/lofidaw-mcp.mcpb` and writes its SHA-256 into `server.json`. A tag `v*` publishes `server.json` to the official MCP Registry.
+`npm test` runs the tests: the offline tool list, that every tool and field is described, and relaying to a mock of the app (JSON and SSE answers, session id). `scripts/update-tools.sh` refreshes `server/tools.json` from the installed app. `./build.sh` packs the Claude Desktop extension into `dist/lofidaw-mcp.mcpb` and writes its SHA-256 into `server.json`. A tag `v*` pushes the Docker image to `ghcr.io/vovaflame/lofidaw-mcp` and publishes `server.json` to the official MCP Registry. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

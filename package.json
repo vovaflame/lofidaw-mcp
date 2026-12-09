@@ -1,15 +1,44 @@
 {
   "name": "lofidaw-mcp",
-  "version": "1.2.0",
+  "version": "1.3.0",
+  "mcpName": "io.github.vovaflame/lofidaw",
   "description": "MCP server for Lofi DAW: Claude, Codex and other agents make lofi and boom bap beats in a free Mac DAW",
   "license": "MIT",
   "homepage": "https://lofidaw.com/mcp",
-  "repository": { "type": "git", "url": "git+https://github.com/vovaflame/lofidaw-mcp.git" },
-  "bin": { "lofidaw-mcp": "server/index.js" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vovaflame/lofidaw-mcp.git"
+  },
+  "bin": {
+    "lofidaw-mcp": "server/index.js"
+  },
   "main": "server/index.js",
-  "files": ["server", "README.md", "LICENSE"],
-  "engines": { "node": ">=18" },
-  "os": ["darwin", "linux"],
-  "keywords": ["mcp", "mcp-server", "model-context-protocol", "daw", "music", "lofi", "boom-bap", "beats", "claude", "macos"],
-  "scripts": { "start": "node server/index.js", "test": "node --test test/" }
+  "files": [
+    "server",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "os": [
+    "darwin",
+    "linux"
+  ],
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "daw",
+    "music",
+    "lofi",
+    "boom-bap",
+    "beats",
+    "claude",
+    "macos"
+  ],
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test"
+  }
 }

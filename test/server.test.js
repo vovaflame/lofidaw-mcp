@@ -81,3 +81,14 @@ test('with the app: relays to it, keeps the session id, reads JSON and SSE answe
     app.close();
   }
 });
+
+test('every tool tells what it does, and every field has a description', () => {
+  const tools = require('../server/tools.json');
+  for (const t of tools) {
+    assert.ok(t.description.split(/\s+/).length >= 10, `${t.name}: description under 10 words`);
+    for (const [k, v] of Object.entries(t.inputSchema.properties || {})) {
+      assert.ok(v.description, `${t.name}.${k}: no description`);
+    }
+    assert.ok(t.annotations, `${t.name}: no annotations`);
+  }
+});

@@ -11,11 +11,35 @@ jobs:
     permissions:
       id-token: write
       contents: read
+      packages: write
     env:
       MCP_PUBLISHER_VERSION: v1.8.23
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
+
+      # Docker image for directories and Docker clients: ghcr.io/vovaflame/lofidaw-mcp:<version>
+      - name: Build and push the Docker image
+        id: image
+        run: |
+          set -euo pipefail
+          version="$(node -p 'require("./package.json").version')"
+          image="ghcr.io/vovaflame/lofidaw-mcp"
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker build -t "$image:$version" -t "$image:latest" .
+          docker push "$image:$version"
+          docker push "$image:latest"
+          # The registry checks the image anonymously. A new GitHub package can start private:
+          # then server.json goes out without it, and the next tag adds it once the package is public.
+          token="$(curl -fsS "https://ghcr.io/token?scope=repository:vovaflame/lofidaw-mcp:pull" | node -pe 'JSON.parse(require("fs").readFileSync(0)).token' || true)"
+          if [ -n "$token" ] && curl -fsS -o /dev/null -H "Authorization: Bearer $token" \
+               -H "Accept: application/vnd.oci.image.index.v1+json,application/vnd.docker.distribution.manifest.v2+json,application/vnd.oci.image.manifest.v1+json" \
+               "https://ghcr.io/v2/vovaflame/lofidaw-mcp/manifests/$version"; then
+            echo "public=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::ghcr.io/vovaflame/lofidaw-mcp is private: make it public in the package settings, server.json is published without it"
+            node -e 'const f="server.json",s=require("./"+f);s.packages=s.packages.filter(p=>p.registryType!=="oci");require("fs").writeFileSync(f,JSON.stringify(s,null,2)+"\n")'
+          fi
 
       - name: Install cosign
         uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
