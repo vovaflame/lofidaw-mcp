@@ -3,7 +3,7 @@
   "name": "io.github.vovaflame/lofidaw",
   "title": "Lofi DAW",
   "description": "Make lofi and boom bap beats in Lofi DAW for Mac: notes, drums, chords, effects, mix",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "websiteUrl": "https://lofidaw.com",
   "repository": {
     "url": "https://github.com/vovaflame/lofidaw-mcp",
@@ -21,7 +21,7 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/vovaflame/lofidaw-mcp/releases/download/v1.3.0/lofidaw-mcp.mcpb",
+      "identifier": "https://github.com/vovaflame/lofidaw-mcp/releases/download/v1.4.0/lofidaw-mcp.mcpb",
       "fileSha256": "08dd1505666c01e029e447aad99ae832ebe85085b0863312d0258ec248722c91",
       "transport": {
         "type": "stdio"
@@ -29,7 +29,7 @@
     },
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/vovaflame/lofidaw-mcp:1.3.0",
+      "identifier": "ghcr.io/vovaflame/lofidaw-mcp:1.4.0",
       "transport": {
         "type": "stdio"
       },

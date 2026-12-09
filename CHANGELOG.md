@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0 — 2026-12-09
+
+- Agent ears for mixing: a new `measure` tool reads loudness (LUFS, true peak, LRA, crest factor, stereo correlation and mono loss), the spectrum against the chosen style's curve, masking conflicts between tracks with a suggested fix, and a release check before export.
+- `mix_and_master` and `mix_track` take `dry_run`: they return the planned changes and predicted metrics without touching the song. Real runs return metrics before and after, and a drum guard that reports squashed drums.
+- `set_*` and edit tools answer with the values they set.
+- 43 tools.
+
 ## 1.3.0 — 2026-12-09
 
 - Every tool now starts with what it does, says when to use it instead of a similar tool, what it changes and how to undo it, and every field has a description.
