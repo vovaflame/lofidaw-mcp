@@ -185,7 +185,7 @@ Questions or bugs: support@lofidaw.com
 
 ## Development
 
-`npm test` runs the tests: the offline tool list, that every tool and field is described, and relaying to a mock of the app (JSON and SSE answers, session id). `scripts/update-tools.sh` refreshes `server/tools.json` from the installed app. `./build.sh` packs the Claude Desktop extension into `dist/lofidaw-mcp.mcpb` and writes its SHA-256 into `server.json`. A tag `v*` pushes the Docker image to `ghcr.io/vovaflame/lofidaw-mcp` and publishes `server.json` to the official MCP Registry. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+`npm test` runs the tests: the offline tool list, that every tool and field is described, and relaying to a mock of the app (JSON and SSE answers, session id). `scripts/update-tools.sh` refreshes `server/tools.json` from the installed app. `./build.sh` packs the Claude Desktop extension into `dist/lofidaw-mcp.mcpb` and writes its SHA-256 into `server.json`. A tag `v*` builds the `.mcpb`, attaches it to the GitHub release of that tag, pushes the Docker image to `ghcr.io/vovaflame/lofidaw-mcp` and publishes `server.json` to the official MCP Registry. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
