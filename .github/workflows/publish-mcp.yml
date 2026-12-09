@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       id-token: write
-      contents: read
+      contents: write
       packages: write
     env:
       MCP_PUBLISHER_VERSION: v1.8.23
@@ -40,6 +40,21 @@ jobs:
             echo "::warning::ghcr.io/vovaflame/lofidaw-mcp is private: make it public in the package settings, server.json is published without it"
             node -e 'const f="server.json",s=require("./"+f);s.packages=s.packages.filter(p=>p.registryType!=="oci");require("fs").writeFileSync(f,JSON.stringify(s,null,2)+"\n")'
           fi
+
+      # Claude Desktop extension: built here, attached to the GitHub release of the tag, its SHA-256 goes into server.json
+      - name: Build the .mcpb and attach it to the release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          ./build.sh
+          tag="${GITHUB_REF_NAME}"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            notes="$(awk -v v="## ${tag#v} " 'index($0, v) == 1 {on=1; next} /^## / {on=0} on' CHANGELOG.md)"
+            gh release create "$tag" --title "Lofi DAW MCP ${tag#v}" --notes "${notes:-Lofi DAW MCP ${tag#v}}"
+          fi
+          gh release upload "$tag" dist/lofidaw-mcp.mcpb --clobber
 
       - name: Install cosign
         uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
