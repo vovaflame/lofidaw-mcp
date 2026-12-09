@@ -84,7 +84,7 @@ node server/index.js
 
 ## Tools
 
-42 tools. Related actions share one tool with an `action` field (for example `section` with add, remove, move or rename), so the agent has a short list to pick from. The agent starts with `get_project`, which lists tempo, key, sections, tracks, regions and the mixer.
+43 tools. Related actions share one tool with an `action` field (for example `section` with add, remove, move or rename), so the agent has a short list to pick from. The agent starts with `get_project`, which lists tempo, key, sections, tracks, regions and the mixer.
 
 ### Project and view
 
@@ -152,8 +152,9 @@ node server/index.js
 |---|---|---|
 | `set_track_mix` |  | Set a track's fader: volume in dB (-60 to +3.5), pan -1…1, mute, solo. |
 | `plugin` | `add`, `set`, `remove`, `move`, `list_installed`, `add_installed` | Plugins on a track or the master bus: add, change, remove, reorder, and third-party VST3 and Audio Unit plugins. |
-| `mix_and_master` |  | Run the automatic mix and master in a style. |
-| `mix_track` |  | Mix one track as an instrument: listens to the track and replaces its plugins with a chain fitted to that sound. |
+| `mix_and_master` |  | Run the automatic mix and master in a style. `dry_run` previews the changes and predicted loudness; a real run returns metrics before and after and a drum guard. |
+| `mix_track` |  | Mix one track as an instrument: listens to the track and replaces its plugins with a chain fitted to that sound. Also takes `dry_run` and reports metrics before and after. |
+| `measure` | `mix`, `spectrum`, `conflicts`, `release` | The agent's ears: loudness, true peak and crest factor, spectrum against the style's curve, masking between tracks with a fix, and a check before export. Read-only. |
 | `set_master_gain` |  | Master output level in dB. |
 | `export` | `song`, `for_daws` | Bounce the song to an audio file, or export it for other DAWs. |
 | `settings` | `get`, `set`, `open` | App settings: read them all, change one, or show the Settings window. |

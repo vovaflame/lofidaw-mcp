@@ -1,22 +1,22 @@
 [
  {
-  "name": "get_project",
-  "description": "Read the current project state: tempo, key, sections, tracks with numbers, regions with ids and bars, a notes summary, the mixer and plugins. Read-only. Use it first in every session and again after several edits, when you need fresh region ids or positions.",
   "inputSchema": {
    "properties": {},
    "required": [],
    "type": "object"
   },
+  "description": "Read the current project state: tempo, key, sections, tracks with numbers, regions with ids and bars, a notes summary, the mixer and plugins. Read-only. Use it first in every session and again after several edits, when you need fresh region ids or positions.",
   "annotations": {
    "destructiveHint": false,
-   "openWorldHint": false,
-   "readOnlyHint": true
-  }
+   "readOnlyHint": true,
+   "openWorldHint": false
+  },
+  "name": "get_project"
  },
  {
-  "name": "get_region_notes",
   "description": "Read every note of one notes region: beat, pitch with its name, length, velocity and the bar where it plays. Read-only. Use it before changing individual notes, then send the edited list back with set_region_notes.",
   "inputSchema": {
+   "type": "object",
    "properties": {
     "region": {
      "description": "Region id from the project state (first 8 characters of its uid).",
@@ -25,44 +25,45 @@
    },
    "required": [
     "region"
-   ],
-   "type": "object"
+   ]
   },
   "annotations": {
+   "readOnlyHint": true,
    "destructiveHint": false,
-   "openWorldHint": false,
-   "readOnlyHint": true
-  }
+   "openWorldHint": false
+  },
+  "name": "get_region_notes"
  },
  {
   "name": "set_region_notes",
   "description": "Replace all notes of a notes region with the given list. To change one note, read the notes with get_region_notes, edit the list and send the whole list back. Linked copies (regions on the track with the same name, like every \"Verse 2\") change too; call make_region_unique first to change only this one. Use it for melodies and drum patterns; use write_chords for chords. Undo with history.",
   "inputSchema": {
+   "type": "object",
    "properties": {
     "notes": {
-     "description": "Notes. beat = position in beats from the region start (0 = first beat of the region, 4 = second bar in 4/4); length in beats; pitch = MIDI note (for drums: pad number 0-15); vel 0-1.",
      "items": {
+      "required": [
+       "beat",
+       "pitch",
+       "length"
+      ],
+      "type": "object",
       "properties": {
+       "pitch": {
+        "type": "integer"
+       },
        "beat": {
         "type": "number"
        },
        "length": {
         "type": "number"
        },
-       "pitch": {
-        "type": "integer"
-       },
        "vel": {
         "type": "number"
        }
-      },
-      "required": [
-       "beat",
-       "pitch",
-       "length"
-      ],
-      "type": "object"
+      }
      },
+     "description": "Notes. beat = position in beats from the region start (0 = first beat of the region, 4 = second bar in 4/4); length in beats; pitch = MIDI note (for drums: pad number 0-15); vel 0-1.",
      "type": "array"
     },
     "region": {
@@ -73,8 +74,7 @@
    "required": [
     "region",
     "notes"
-   ],
-   "type": "object"
+   ]
   },
   "annotations": {
    "destructiveHint": false,
@@ -87,11 +87,17 @@
   "description": "Add a new notes region with the given notes on an existing track, for example a drum break or a new melody. On a drum track pitches are pad numbers. Use it for a new part on a track you already have; use track action add instead for a new track. Undo with history.",
   "inputSchema": {
    "properties": {
-    "bars": {
-     "description": "Length in bars.",
-     "type": "number"
+    "track": {
+     "type": "string",
+     "description": "Track: its number from the top (\"3\"), or the quoted internal name from the project state."
+    },
+    "start_bar": {
+     "type": "number",
+     "description": "Where the region starts. Bars count from 1 like the app display; 12.5 is the middle of bar 12."
     },
     "instrument": {
+     "description": "Instrument for this region only. Leave it out unless the track has no instrument or this region must play a different one.",
+     "type": "string",
      "enum": [
       "piano",
       "epiano",
@@ -99,79 +105,113 @@
       "sampler",
       "drums",
       "vinyl"
-     ],
-     "type": "string",
-     "description": "Instrument for this region only. Leave it out unless the track has no instrument or this region must play a different one."
+     ]
+    },
+    "bars": {
+     "description": "Length in bars.",
+     "type": "number"
     },
     "notes": {
-     "description": "Notes. beat = position in beats from the region start (0 = first beat of the region, 4 = second bar in 4/4); length in beats; pitch = MIDI note (for drums: pad number 0-15); vel 0-1.",
      "items": {
+      "required": [
+       "beat",
+       "pitch",
+       "length"
+      ],
+      "type": "object",
       "properties": {
+       "pitch": {
+        "type": "integer"
+       },
        "beat": {
         "type": "number"
        },
        "length": {
         "type": "number"
        },
-       "pitch": {
-        "type": "integer"
-       },
        "vel": {
         "type": "number"
        }
-      },
-      "required": [
-       "beat",
-       "pitch",
-       "length"
-      ],
-      "type": "object"
+      }
      },
+     "description": "Notes. beat = position in beats from the region start (0 = first beat of the region, 4 = second bar in 4/4); length in beats; pitch = MIDI note (for drums: pad number 0-15); vel 0-1.",
      "type": "array"
-    },
-    "start_bar": {
-     "description": "Where the region starts. Bars count from 1 like the app display; 12.5 is the middle of bar 12.",
-     "type": "number"
-    },
-    "track": {
-     "description": "Track: its number from the top (\"3\"), or the quoted internal name from the project state.",
-     "type": "string"
     }
    },
+   "type": "object",
    "required": [
     "track",
     "start_bar",
     "bars",
     "notes"
-   ],
-   "type": "object"
+   ]
   },
   "annotations": {
-   "destructiveHint": false,
+   "readOnlyHint": false,
    "openWorldHint": false,
-   "readOnlyHint": false
+   "destructiveHint": false
   }
  },
  {
   "name": "track",
   "description": "Manage tracks: add, delete, rename or move a track. Delete removes the track with all its regions and its mixer strip; undo with history. For a track that records from an audio input use recording action add_track instead.\nadd: Create a new track with an instrument (piano (Piano), epiano (Keys), pad (Synth), drums (Drum Machine), vinyl (Vinyl)) and one notes region. Returns the new track name. Needs instrument, start_bar, bars.\ndelete: Delete a whole track with its regions and mixer strip. Needs track.\nrename: Change the shown name of a track. Needs track, title.\nmove: Move a track up or down: to is its new number from the top. Needs track, to.",
   "inputSchema": {
+   "type": "object",
    "properties": {
+    "bars": {
+     "description": "add: length of the first region in bars.",
+     "type": "number"
+    },
+    "to": {
+     "type": "integer",
+     "description": "move: the track's new number from the top, 1 = first."
+    },
+    "start_bar": {
+     "type": "number",
+     "description": "Where the first region starts. Bars count from 1 like the app display; 12.5 is the middle of bar 12."
+    },
+    "notes": {
+     "items": {
+      "required": [
+       "beat",
+       "pitch",
+       "length"
+      ],
+      "type": "object",
+      "properties": {
+       "pitch": {
+        "type": "integer"
+       },
+       "beat": {
+        "type": "number"
+       },
+       "length": {
+        "type": "number"
+       },
+       "vel": {
+        "type": "number"
+       }
+      }
+     },
+     "description": "Notes. beat = position in beats from the region start (0 = first beat of the region, 4 = second bar in 4/4); length in beats; pitch = MIDI note (for drums: pad number 0-15); vel 0-1.",
+     "type": "array"
+    },
     "action": {
+     "type": "string",
+     "description": "What to do: add, delete, rename or move.",
      "enum": [
       "add",
       "delete",
       "rename",
       "move"
-     ],
-     "type": "string",
-     "description": "What to do: add, delete, rename or move."
+     ]
     },
-    "bars": {
-     "type": "number",
-     "description": "add: length of the first region in bars."
+    "title": {
+     "type": "string",
+     "description": "Optional shown name."
     },
     "instrument": {
+     "description": "add: instrument of the new track. piano = Piano, epiano = Keys, pad = Synth, drums = Dusk 16 drum machine, vinyl = Vinyl crackle.",
      "enum": [
       "piano",
       "epiano",
@@ -179,56 +219,16 @@
       "drums",
       "vinyl"
      ],
-     "type": "string",
-     "description": "add: instrument of the new track. piano = Piano, epiano = Keys, pad = Synth, drums = Dusk 16 drum machine, vinyl = Vinyl crackle."
-    },
-    "notes": {
-     "description": "Notes. beat = position in beats from the region start (0 = first beat of the region, 4 = second bar in 4/4); length in beats; pitch = MIDI note (for drums: pad number 0-15); vel 0-1.",
-     "items": {
-      "properties": {
-       "beat": {
-        "type": "number"
-       },
-       "length": {
-        "type": "number"
-       },
-       "pitch": {
-        "type": "integer"
-       },
-       "vel": {
-        "type": "number"
-       }
-      },
-      "required": [
-       "beat",
-       "pitch",
-       "length"
-      ],
-      "type": "object"
-     },
-     "type": "array"
-    },
-    "start_bar": {
-     "description": "Where the first region starts. Bars count from 1 like the app display; 12.5 is the middle of bar 12.",
-     "type": "number"
-    },
-    "title": {
-     "description": "Optional shown name.",
      "type": "string"
-    },
-    "to": {
-     "type": "integer",
-     "description": "move: the track's new number from the top, 1 = first."
     },
     "track": {
-     "description": "Track: its number from the top (\"3\"), or the quoted internal name from the project state.",
-     "type": "string"
+     "type": "string",
+     "description": "Track: its number from the top (\"3\"), or the quoted internal name from the project state."
     }
    },
    "required": [
     "action"
-   ],
-   "type": "object"
+   ]
   },
   "annotations": {
    "destructiveHint": true,
@@ -237,49 +237,54 @@
   }
  },
  {
-  "name": "edit_region",
-  "description": "Change one region: move it, change its length, its loop length, its gain or mute it. Only the fields you give change. Undo with history. Use copy_region to duplicate and split_region to cut it.",
   "inputSchema": {
+   "type": "object",
    "properties": {
-    "gain_db": {
-     "type": "number",
-     "description": "Region gain in dB, 0 = unchanged level."
+    "region": {
+     "description": "Region id from the project state (first 8 characters of its uid).",
+     "type": "string"
     },
-    "length_bars": {
+    "start_bar": {
      "type": "number",
-     "description": "New length in bars."
-    },
-    "loop_bars": {
-     "description": "Repeat the notes every N bars, 0 = no loop.",
-     "type": "number"
+     "description": "New start. Bars count from 1 like the app display; 12.5 is the middle of bar 12."
     },
     "mute": {
      "type": "boolean",
      "description": "true mutes the region, false plays it again."
     },
-    "region": {
-     "description": "Region id from the project state (first 8 characters of its uid).",
-     "type": "string"
-    },
-    "start_bar": {
-     "description": "New start. Bars count from 1 like the app display; 12.5 is the middle of bar 12.",
+    "gain_db": {
+     "description": "Region gain in dB, 0 = unchanged level.",
      "type": "number"
+    },
+    "length_bars": {
+     "description": "New length in bars.",
+     "type": "number"
+    },
+    "loop_bars": {
+     "type": "number",
+     "description": "Repeat the notes every N bars, 0 = no loop."
     }
    },
    "required": [
     "region"
-   ],
-   "type": "object"
+   ]
   },
+  "name": "edit_region",
+  "description": "Change one region: move it, change its length, its loop length, its gain or mute it. Only the fields you give change. Undo with history. Use copy_region to duplicate and split_region to cut it.",
   "annotations": {
-   "destructiveHint": false,
+   "readOnlyHint": false,
    "openWorldHint": false,
-   "readOnlyHint": false
+   "destructiveHint": false
   }
  },
  {
-  "name": "delete_region",
   "description": "Delete one region from its track. Undo with history. To silence only some bars of a track use clear_range instead.",
+  "annotations": {
+   "readOnlyHint": false,
+   "openWorldHint": false,
+   "destructiveHint": true
+  },
+  "name": "delete_region",
   "inputSchema": {
    "properties": {
     "region": {
@@ -291,51 +296,51 @@
     "region"
    ],
    "type": "object"
-  },
-  "annotations": {
-   "destructiveHint": true,
-   "openWorldHint": false,
-   "readOnlyHint": false
   }
  },
  {
   "name": "copy_region",
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "openWorldHint": false
+  },
   "description": "Copy a region to another bar, optionally on another track. A copy on the same track is linked: it keeps the name (\"Verse 2\") and editing any copy changes all of them. Use it to repeat a part later in the song. Undo with history.",
   "inputSchema": {
-   "properties": {
-    "region": {
-     "description": "Region id from the project state (first 8 characters of its uid).",
-     "type": "string"
-    },
-    "to_bar": {
-     "description": "Where the copy starts. Bars count from 1 like the app display; 12.5 is the middle of bar 12.",
-     "type": "number"
-    },
-    "track": {
-     "description": "Target track for the copy. Leave it out to copy on the same track.",
-     "type": "string"
-    },
-    "unique": {
-     "type": "boolean",
-     "description": "true makes an independent copy with its own number instead of a linked one."
-    }
-   },
    "required": [
     "region",
     "to_bar"
    ],
-   "type": "object"
-  },
-  "annotations": {
-   "destructiveHint": false,
-   "openWorldHint": false,
-   "readOnlyHint": false
+   "type": "object",
+   "properties": {
+    "to_bar": {
+     "type": "number",
+     "description": "Where the copy starts. Bars count from 1 like the app display; 12.5 is the middle of bar 12."
+    },
+    "unique": {
+     "type": "boolean",
+     "description": "true makes an independent copy with its own number instead of a linked one."
+    },
+    "region": {
+     "description": "Region id from the project state (first 8 characters of its uid).",
+     "type": "string"
+    },
+    "track": {
+     "type": "string",
+     "description": "Target track for the copy. Leave it out to copy on the same track."
+    }
+   }
   }
  },
  {
-  "name": "make_region_unique",
   "description": "Unlink a region from its copies: it gets the next number (\"Verse 2\" becomes \"Verse 3\") and from now on its notes, pads and sound are edited on their own. Use it before set_region_notes when only this copy must change. Undo with history.",
+  "annotations": {
+   "readOnlyHint": false,
+   "openWorldHint": false,
+   "destructiveHint": false
+  },
   "inputSchema": {
+   "type": "object",
    "properties": {
     "region": {
      "description": "Region id from the project state (first 8 characters of its uid).",
@@ -344,59 +349,60 @@
    },
    "required": [
     "region"
-   ],
-   "type": "object"
+   ]
   },
-  "annotations": {
-   "destructiveHint": false,
-   "openWorldHint": false,
-   "readOnlyHint": false
-  }
+  "name": "make_region_unique"
  },
  {
-  "name": "clear_range",
-  "description": "Remove or mute everything a track plays between two bars, cutting regions at the edges. Use it for requests like 'no bass in bars 9-12'. to_bar is exclusive: 9 to 13 clears bars 9, 10, 11 and 12. Undo with history.",
   "inputSchema": {
-   "properties": {
-    "action": {
-     "enum": [
-      "delete",
-      "mute"
-     ],
-     "type": "string",
-     "description": "delete (default) removes the notes and audio in the range, mute keeps them but silences them."
-    },
-    "from_bar": {
-     "description": "Start. Bars count from 1 like the app display; 12.5 is the middle of bar 12.",
-     "type": "number"
-    },
-    "to_bar": {
-     "description": "End, exclusive. Bars count from 1 like the app display; 12.5 is the middle of bar 12.",
-     "type": "number"
-    },
-    "track": {
-     "description": "Track: its number from the top (\"3\"), or the quoted internal name from the project state.",
-     "type": "string"
-    }
-   },
    "required": [
     "track",
     "from_bar",
     "to_bar"
    ],
-   "type": "object"
+   "type": "object",
+   "properties": {
+    "track": {
+     "type": "string",
+     "description": "Track: its number from the top (\"3\"), or the quoted internal name from the project state."
+    },
+    "to_bar": {
+     "type": "number",
+     "description": "End, exclusive. Bars count from 1 like the app display; 12.5 is the middle of bar 12."
+    },
+    "action": {
+     "type": "string",
+     "enum": [
+      "delete",
+      "mute"
+     ],
+     "description": "delete (default) removes the notes and audio in the range, mute keeps them but silences them."
+    },
+    "from_bar": {
+     "description": "Start. Bars count from 1 like the app display; 12.5 is the middle of bar 12.",
+     "type": "number"
+    }
+   }
   },
+  "description": "Remove or mute everything a track plays between two bars, cutting regions at the edges. Use it for requests like 'no bass in bars 9-12'. to_bar is exclusive: 9 to 13 clears bars 9, 10, 11 and 12. Undo with history.",
   "annotations": {
+   "readOnlyHint": false,
    "destructiveHint": true,
-   "openWorldHint": false,
-   "readOnlyHint": false
-  }
+   "openWorldHint": false
+  },
+  "name": "clear_range"
  },
  {
-  "name": "set_track_mix",
-  "description": "Set a track's mixer fader: volume in dB, pan, mute and solo. Only the fields you give change. Undo with history. For effects on the track use plugin; for the whole song level use set_master_gain.",
   "inputSchema": {
    "properties": {
+    "track": {
+     "type": "string",
+     "description": "Track: its number from the top (\"3\"), or the quoted internal name from the project state."
+    },
+    "volume_db": {
+     "type": "number",
+     "description": "Fader volume in dB, -60 to +3.5. 0 = unity."
+    },
     "mute": {
      "type": "boolean",
      "description": "true mutes the track."
@@ -406,79 +412,50 @@
      "description": "Pan from -1 (left) to 1 (right), 0 = center."
     },
     "solo": {
-     "type": "boolean",
-     "description": "true solos the track."
-    },
-    "track": {
-     "description": "Track: its number from the top (\"3\"), or the quoted internal name from the project state.",
-     "type": "string"
-    },
-    "volume_db": {
-     "type": "number",
-     "description": "Fader volume in dB, -60 to +3.5. 0 = unity."
+     "description": "true solos the track.",
+     "type": "boolean"
     }
    },
+   "type": "object",
    "required": [
     "track"
-   ],
-   "type": "object"
+   ]
   },
   "annotations": {
+   "readOnlyHint": false,
    "destructiveHint": false,
-   "openWorldHint": false,
-   "readOnlyHint": false
-  }
+   "openWorldHint": false
+  },
+  "name": "set_track_mix",
+  "description": "Set a track's mixer fader: volume in dB, pan, mute and solo. Only the fields you give change. Undo with history. For effects on the track use plugin; for the whole song level use set_master_gain."
  },
  {
-  "name": "plugin",
-  "description": "Manage plugins on a track or the master bus: add, change, remove or reorder built-in effects, and list or add third-party VST3 and Audio Unit plugins. Plugin numbers (#0, #1…) come from get_project. Use it for EQ, compression, saturation, delay and reverb on one track; use mix_track to build a whole chain automatically. Undo with history.\nadd: Insert a plugin on a track or the master bus. For a high-pass use eq with hpf (Low Cut) or k_eq3 with low_cut. Plugins: k_eq3 (EQ3: low -12…12 dB, mid -12…12 dB, high -12…12 dB, mid_freq 150…6000 Hz, low_cut 20…400 Hz, low_freq 40…300 Hz, high_freq 2000…14000 Hz, output -12…12 dB; presets: Flat, Hats Up, Hat Soft, DustSnr, Rhodes, Vox Chop, Soul Smp, Loop Cln, Mix Warm, Vinyl); k_bass (Bass Enhancer: amount 0…100 %, freq 40…200 Hz, sub -12…6 dB, tone 0…100 %, output -12…12 dB; presets: Default, Knock, Sub Lift, SmallSpk, Upright, BassWarm, DustKick, Lo-Fi); k_punch (Punch Comp: amount 0…100 %, punch 0…100 %, mix 0…100 %, attack 0.1…80 ms, release 20…600 ms, character 0…2 , sc_hpf 20…300 Hz, output -12…12 dB; presets: Default, Kick Hit, Snr Fat, BapDrums, NYDrums, Bass Sus, Keys, Vox Soft, Pump, Room); k_stage (Stage: pan -100…100 , depth 0…100 %, width 0…200 %, room 0…100 %, mono_lo 20…300 Hz, output -12…12 dB; presets: Flat, Front, Kick, SnrRoom, Clap, Cymbal, Shaker, Keys, Pad Back, Vox Far, Far Away, Bass); k_loud (Loud: loud 0…100 %, punch 0…100 %, tone -100…100 , low -6…6 dB, width 0…200 %, ceiling -3…0 dB, output -12…12 dB; presets: Default, Boom Bap, Hard Bap, Lo-Fi, Chill, Dusty, Jazzy, Punchy, Bright, Warm); multiband (Multiband: low_x 40…500 Hz, high_x 1000…10000 Hz, low_thr -50…0 dB, low_ratio 1…10 :1, low_gain -12…12 dB, mid_thr -50…0 dB, mid_ratio 1…10 :1, mid_gain -12…12 dB, high_thr -50…0 dB, high_ratio 1…10 :1, high_gain -12…12 dB, mix 0…100 %; presets: Default, Gentle, Tight Low, De-harsh, Dense, Drum Bus, Lo-Fi Master, Bright Air, Vox Smooth); eq (Channel EQ: hpf 10…400 Hz, low_gain -15…15 dB, lowmid_freq 100…2000 Hz, lowmid_gain -15…15 dB, himid_freq 600…8000 Hz, himid_gain -15…15 dB, high_gain -15…15 dB, lpf 1000…22000 Hz; presets: Flat, Kick, Snare, Hats, 808, Keys, Vox, Telephone, Dark Tape); compressor (Compressor: threshold -60…0 dB, ratio 1…20 :1, attack 0.1…200 ms, release 5…2000 ms, makeup -12…24 dB, mix 0…100 %; presets: Default, Glue, Kick, Snare, Bass Even, Vox Level, Squash, Gentle); sidechain (Sidechain: depth 0…36 dB, threshold -60…0 dB, attack 0.1…50 ms, hold 0…250 ms, release 20…1000 ms, key_tone 60…20000 Hz, mix 0…100 %; presets: Kick Pump, Gentle, Hard Pump, Bass Under Kick, Long Breath, Voice Over); saturator (Saturator: drive 0…24 dB, warmth 0…100 %, tone 2000…20000 Hz, mix 0…100 %; presets: Default, Warm Tape, Tube Glow, Drum Bus, Bass Fuzz, Dusty, Crunch, Subtle); clipper (Soft Clipper: drive 0…18 dB, ceiling -12…0 dB, softness 0…100 %; presets: Default, Gentle, Drums, Hard, Master); limiter (Limiter: gain 0…24 dB, ceiling -12…0 dBTP, release 10…1000 ms; presets: Default, Streaming, Loud, Safe, Punchy); gain (Gain: gain -60…24 dB; presets: Unity, −6 dB, −3 dB, +3 dB, +6 dB); lf_grit12 (Grit 12: drive -12…18 dB, bits 8…16 bit, rate 8000…48000 Hz, filter 800…20000 Hz, reso 0…100 %, mix 0…100 %, output -12…12 dB; presets: Default, Drum Bus, Kick Crunch, Snare Grit, Dusty Loop, Pitched Down, Muffled, Gritty Keys, Clean 16); lf_silk12 (Silk 12: drive -12…18 dB, bits 8…16 bit, rate 8000…48000 Hz, filter 800…20000 Hz, warmth 0…100 %, mix 0…100 %, output -12…12 dB; presets: Default, Fat Drums, Swing Bus, Soul Chop, Bass Body, Velvet, Tired, Master Glue); lf_crush (Crusher: bits 1…16 bit, rate 500…44100 Hz, drive -12…24 dB, jitter 0…100 %, tone 1000…20000 Hz, mix 0…100 %, output -12…12 dB; presets: Default, Light Dust, Hat Fizz, Snare Crack, Radio Loss, Broken, Parallel, Destroy); lf_chip (Chip 8: bits 2…8 bit, rate 2000…32000 Hz, square 0…100 %, mono 0…100 %, tone 1000…20000 Hz, mix 0…100 %, output -12…12 dB; presets: Default, Console, Handheld, Pulse Lead, Chip Bass, Arcade, Ghost Layer, Glitch); lf_era (Era: mode 0…4 , age 0…100 %, wow 0…100 %, flutter 0…100 %, tone -100…100 , hiss 0…100 %, mix 0…100 %, output -12…12 dB; presets: Default, Studio Tape, Worn Tape, Walkman, Chewed, Fresh Press, Thrift Crate, AM Radio, Phone Call, Loop Tape); lf_delay (Delay: division 0…8 , time_ms 20…1500 ms, feedback 0…95 %, tone 800…12000 Hz, lowcut 20…1000 Hz, wobble 0…100 %, drive 0…100 %, pingpong 0…100 %, mix 0…100 %, output -12…12 dB; presets: Default, Snare Throw, Rim Echo, Vox Quarter, Slapback, Dub Siren, Dusty Keys, Tape Space, Hat Ripple, Half Note); lf_verb (Reverb: type 0…3 , size 0…100 %, decay 0.2…8 s, predelay 0…120 ms, damp 1000…16000 Hz, lowcut 20…1000 Hz, mod 0…100 %, lofi 0…100 %, width 0…100 %, mix 0…100 %, output -12…12 dB; presets: Default, Snare Room, Tight Kit, Dusty Plate, Rhodes Hall, Vox Booth, Spring Dub, Lo-Fi Haze, Rim Verb, Master Air). Needs strip, type.\nset: Change a plugin already on a strip by its number (#0, #1… in the project state): knob values, preset, bypass. Needs strip, index.\nremove: Remove a plugin from a strip by its number. Needs strip, index.\nmove: Reorder plugins on a strip. Needs strip, from, to.\nlist_installed: Third-party VST3 and Audio Unit plugins installed on this Mac (Kontakt, synths, effects): id, name, maker and whether it is an instrument or an effect.\nadd_installed: Use a third-party plugin from plugin action list_installed. An effect goes on a strip (a track or master). An instrument plays the notes of a track. Its sound is chosen by the user in the plugin's own window. Needs plugin, strip.",
+  "description": "Manage plugins on a track or the master bus: add, change, remove or reorder built-in effects, and list or add third-party VST3 and Audio Unit plugins. Plugin numbers (#0, #1…) come from get_project. Use it for EQ, compression, saturation, delay and reverb on one track; use mix_track to build a whole chain automatically. Undo with history.\nadd: Insert a plugin on a track or the master bus. For a high-pass use eq with hpf (Low Cut) or k_eq3 with low_cut. Plugins: k_eq3 (EQ3: low -12…12 dB, mid -12…12 dB, high -12…12 dB, mid_freq 150…6000 Hz, low_cut 20…400 Hz, low_freq 40…300 Hz, high_freq 2000…14000 Hz, output -12…12 dB; presets: Flat, Hats Up, Hat Soft, DustSnr, Rhodes, Vox Chop, Soul Smp, Loop Cln, Mix Warm, Vinyl); k_bass (Bass Enhancer: amount 0…100 %, freq 40…200 Hz, sub -12…6 dB, tone 0…100 %, output -12…12 dB; presets: Default, Knock, Sub Lift, SmallSpk, Upright, BassWarm, DustKick, Lo-Fi); k_punch (Punch Comp: amount 0…100 %, punch 0…100 %, mix 0…100 %, attack 0.1…80 ms, release 20…600 ms, character 0…2 , sc_hpf 20…300 Hz, output -12…12 dB; presets: Default, Kick Hit, Snr Fat, BapDrums, NYDrums, Bass Sus, Keys, Vox Soft, Pump, Room); k_stage (Stage: pan -100…100 , depth 0…100 %, width 0…200 %, room 0…100 %, mono_lo 20…300 Hz, output -12…12 dB; presets: Flat, Front, Kick, SnrRoom, Clap, Cymbal, Shaker, Keys, Pad Back, Vox Far, Far Away, Bass); k_loud (Loud: loud 0…100 %, punch 0…100 %, tone -100…100 , low -6…6 dB, width 0…200 %, ceiling -3…0 dB, output -12…12 dB; presets: Default, Boom Bap, Hard Bap, Lo-Fi, Chill, Dusty, Jazzy, Punchy, Bright, Warm); multiband (Multiband: low_x 40…500 Hz, high_x 1000…10000 Hz, low_thr -50…0 dB, low_ratio 1…10 :1, low_gain -12…12 dB, mid_thr -50…0 dB, mid_ratio 1…10 :1, mid_gain -12…12 dB, high_thr -50…0 dB, high_ratio 1…10 :1, high_gain -12…12 dB, mix 0…100 %; presets: Default, Gentle, Tight Low, De-harsh, Dense, Drum Bus, Lo-Fi Master, Bright Air, Vox Smooth); eq (Channel EQ: hpf 10…400 Hz, low_gain -15…15 dB, lowmid_freq 100…2000 Hz, lowmid_gain -15…15 dB, himid_freq 600…8000 Hz, himid_gain -15…15 dB, high_gain -15…15 dB, lpf 1000…22000 Hz; presets: Flat, Kick, Snare, Hats, 808, Keys, Vox, Telephone, Dark Tape); compressor (Compressor: threshold -60…0 dB, ratio 1…20 :1, attack 0.1…200 ms, release 5…2000 ms, makeup -12…24 dB, mix 0…100 %; presets: Default, Glue, Kick, Snare, Bass Even, Vox Level, Squash, Gentle); sidechain (Sidechain: depth 0…36 dB, threshold -60…0 dB, attack 0.1…50 ms, hold 0…250 ms, release 20…1000 ms, key_tone 60…20000 Hz, mix 0…100 %; presets: Kick Pump, Gentle, Hard Pump, Bass Under Kick, Long Breath, Voice Over); saturator (Saturator: drive 0…24 dB, warmth 0…100 %, tone 2000…20000 Hz, mix 0…100 %, output -12…12 dB; presets: Default, Warm Tape, Tube Glow, Drum Bus, Bass Fuzz, Dusty, Crunch, Subtle); clipper (Soft Clipper: drive 0…18 dB, ceiling -12…0 dB, softness 0…100 %; presets: Default, Gentle, Drums, Hard, Master); limiter (Limiter: gain 0…24 dB, ceiling -12…0 dBTP, release 10…1000 ms; presets: Default, Streaming, Loud, Safe, Punchy); gain (Gain: gain -60…24 dB; presets: Unity, −6 dB, −3 dB, +3 dB, +6 dB); lf_grit12 (Grit 12: drive -12…18 dB, bits 8…16 bit, rate 8000…48000 Hz, filter 800…20000 Hz, reso 0…100 %, mix 0…100 %, output -12…12 dB; presets: Default, Drum Bus, Kick Crunch, Snare Grit, Dusty Loop, Pitched Down, Muffled, Gritty Keys, Clean 16); lf_silk12 (Silk 12: drive -12…18 dB, bits 8…16 bit, rate 8000…48000 Hz, filter 800…20000 Hz, warmth 0…100 %, mix 0…100 %, output -12…12 dB; presets: Default, Fat Drums, Swing Bus, Soul Chop, Bass Body, Velvet, Tired, Master Glue); lf_crush (Crusher: bits 1…16 bit, rate 500…44100 Hz, drive -12…24 dB, jitter 0…100 %, tone 1000…20000 Hz, mix 0…100 %, output -12…12 dB; presets: Default, Light Dust, Hat Fizz, Snare Crack, Radio Loss, Broken, Parallel, Destroy); lf_chip (Chip 8: bits 2…8 bit, rate 2000…32000 Hz, square 0…100 %, mono 0…100 %, tone 1000…20000 Hz, mix 0…100 %, output -12…12 dB; presets: Default, Console, Handheld, Pulse Lead, Chip Bass, Arcade, Ghost Layer, Glitch); lf_era (Era: mode 0…4 , age 0…100 %, wow 0…100 %, flutter 0…100 %, tone -100…100 , hiss 0…100 %, mix 0…100 %, output -12…12 dB; presets: Default, Studio Tape, Worn Tape, Walkman, Chewed, Fresh Press, Thrift Crate, AM Radio, Phone Call, Loop Tape); lf_delay (Delay: division 0…8 , time_ms 20…1500 ms, feedback 0…95 %, tone 800…12000 Hz, lowcut 20…1000 Hz, wobble 0…100 %, drive 0…100 %, pingpong 0…100 %, mix 0…100 %, output -12…12 dB; presets: Default, Snare Throw, Rim Echo, Vox Quarter, Slapback, Dub Siren, Dusty Keys, Tape Space, Hat Ripple, Half Note); lf_verb (Reverb: type 0…3 , size 0…100 %, decay 0.2…8 s, predelay 0…120 ms, damp 1000…16000 Hz, lowcut 20…1000 Hz, mod 0…100 %, lofi 0…100 %, width 0…100 %, mix 0…100 %, output -12…12 dB; presets: Default, Snare Room, Tight Kit, Dusty Plate, Rhodes Hall, Vox Booth, Spring Dub, Lo-Fi Haze, Rim Verb, Master Air). Needs strip, type.\nset: Change a plugin already on a strip by its number (#0, #1… in the project state): knob values, preset, bypass. Needs strip, index.\nremove: Remove a plugin from a strip by its number. Needs strip, index.\nmove: Reorder plugins on a strip. Needs strip, from, to.\nlist_installed: Third-party VST3 and Audio Unit plugins installed on this Mac (Kontakt, synths, effects): id, name, maker and whether it is an instrument or an effect.\nadd_installed: Use a third-party plugin from plugin action list_installed. An effect goes on a strip (a track or master). An instrument plays the notes of a track. Its sound is chosen by the user in the plugin's own window. Needs plugin, strip.",
   "inputSchema": {
+   "type": "object",
+   "required": [
+    "action"
+   ],
    "properties": {
-    "action": {
-     "enum": [
-      "add",
-      "set",
-      "remove",
-      "move",
-      "list_installed",
-      "add_installed"
-     ],
-     "type": "string",
-     "description": "What to do: add, set, remove, move, list_installed or add_installed."
-    },
-    "bypass": {
-     "type": "boolean",
-     "description": "set: true bypasses the plugin, false turns it back on."
-    },
     "from": {
-     "type": "integer",
-     "description": "move: current number of the plugin on the strip, 0 = first."
-    },
-    "index": {
-     "type": "integer",
-     "description": "set, remove: the plugin's number on the strip, #0 = first, from get_project."
-    },
-    "params": {
-     "description": "Knob values by key, inside the plugin's range.",
-     "type": "object"
+     "description": "move: current number of the plugin on the strip, 0 = first.",
+     "type": "integer"
     },
     "plugin": {
      "description": "add_installed: id or name from plugin action list_installed.",
      "type": "string"
     },
+    "params": {
+     "description": "Knob values by key, inside the plugin's range.",
+     "type": "object"
+    },
     "preset": {
      "type": "string",
      "description": "add, set: preset name from the plugin's list above."
     },
-    "strip": {
-     "description": "Track name, or \"master\" for the master bus.",
-     "type": "string"
-    },
-    "to": {
-     "type": "integer",
-     "description": "move: new number of the plugin on the strip, 0 = first."
-    },
     "type": {
+     "description": "add: the built-in plugin to insert (see the list above for knobs and presets).",
+     "type": "string",
      "enum": [
       "k_eq3",
       "k_bass",
@@ -500,41 +477,82 @@
       "lf_era",
       "lf_delay",
       "lf_verb"
-     ],
-     "type": "string",
-     "description": "add: the built-in plugin to insert (see the list above for knobs and presets)."
-    }
-   },
-   "required": [
-    "action"
-   ],
-   "type": "object"
-  },
-  "annotations": {
-   "destructiveHint": true,
-   "openWorldHint": false,
-   "readOnlyHint": false
-  }
- },
- {
-  "name": "region_fx",
-  "description": "Manage transition effects on a region (tape stop, filter sweeps, stutters, risers…): add, change or remove them. Positions are beats from the region start. Use it for moments between parts, such as a tape stop before the hook. Undo with history.\nadd: Put a transition effect on a region at a beat inside it (beats from the region start). Effects: rise (High-pass sweep up into the next part); filterIn (Opens a low-pass filter); filterOut (Closes a low-pass filter); underwater (Muffled, like from the next room); radio (Thin telephone band with a little grit); wobble (Filter wobbles on every half beat); echo (Dotted echoes bouncing left and right); reverb (Swells into a big room); flanger (Jet sweep); tapeStop (Slows to a stop like tape); tapeStart (Spins up from silence); pitchDive (Pitch sinks an octave down); halftime (Plays at half speed, an octave lower); reverse (Plays backwards); scratch (Back and forth like a DJ); rewind (Spins backwards fast); stutter (Repeats a short slice); repeat8 (Loops an eighth note); roll32 (Machine-gun 32nd notes); fill (Chops the drums into a fill); drumRoll (Hits speed up into the next part); shuffle (Shuffles the beats around); gap (Every other beat drops out); breakdown (Drums shuffle, everything else rests); gate (Chops the sound into 16ths); tremolo (Volume pulses on eighths); autopan (Swings left and right); pump (Ducks on every beat like sidechain); lofi (Crushes and wobbles the tail); crush (Hard 5-bit crunch); vinyl (Crackle, hiss and a warped record); drive (Saturates harder and harder); mono (Narrows to mono, then opens up); riser (White noise sweeps up); downlifter (White noise falls away); drop (Silence before the next part). Needs region, effect.\nset: Move or resize a transition effect on a region (beats from the region start), or repeat it every bar. Needs region, index.\nremove: Remove a transition effect from a region by its number (#0, #1… in the project state). Needs region, index.",
-  "inputSchema": {
-   "properties": {
+     ]
+    },
     "action": {
      "enum": [
       "add",
       "set",
-      "remove"
+      "remove",
+      "move",
+      "list_installed",
+      "add_installed"
      ],
      "type": "string",
-     "description": "What to do: add, set or remove."
+     "description": "What to do: add, set, remove, move, list_installed or add_installed."
+    },
+    "bypass": {
+     "type": "boolean",
+     "description": "set: true bypasses the plugin, false turns it back on."
+    },
+    "index": {
+     "description": "set, remove: the plugin's number on the strip, #0 = first, from get_project.",
+     "type": "integer"
+    },
+    "to": {
+     "description": "move: new number of the plugin on the strip, 0 = first.",
+     "type": "integer"
+    },
+    "strip": {
+     "type": "string",
+     "description": "Track name, or \"master\" for the master bus."
+    }
+   }
+  },
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": false,
+   "destructiveHint": true
+  },
+  "name": "plugin"
+ },
+ {
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": true,
+   "openWorldHint": false
+  },
+  "description": "Manage transition effects on a region (tape stop, filter sweeps, stutters, risers…): add, change or remove them. Positions are beats from the region start. Use it for moments between parts, such as a tape stop before the hook. Undo with history.\nadd: Put a transition effect on a region at a beat inside it (beats from the region start). Effects: rise (High-pass sweep up into the next part); filterIn (Opens a low-pass filter); filterOut (Closes a low-pass filter); underwater (Muffled, like from the next room); radio (Thin telephone band with a little grit); wobble (Filter wobbles on every half beat); echo (Dotted echoes bouncing left and right); reverb (Swells into a big room); flanger (Jet sweep); tapeStop (Slows to a stop like tape); tapeStart (Spins up from silence); pitchDive (Pitch sinks an octave down); halftime (Plays at half speed, an octave lower); reverse (Plays backwards); scratch (Back and forth like a DJ); rewind (Spins backwards fast); stutter (Repeats a short slice); repeat8 (Loops an eighth note); roll32 (Machine-gun 32nd notes); fill (Chops the drums into a fill); drumRoll (Hits speed up into the next part); shuffle (Shuffles the beats around); gap (Every other beat drops out); breakdown (Drums shuffle, everything else rests); gate (Chops the sound into 16ths); tremolo (Volume pulses on eighths); autopan (Swings left and right); pump (Ducks on every beat like sidechain); lofi (Crushes and wobbles the tail); crush (Hard 5-bit crunch); vinyl (Crackle, hiss and a warped record); drive (Saturates harder and harder); mono (Narrows to mono, then opens up); riser (White noise sweeps up); downlifter (White noise falls away); drop (Silence before the next part). Needs region, effect.\nset: Move or resize a transition effect on a region (beats from the region start), or repeat it every bar. Needs region, index.\nremove: Remove a transition effect from a region by its number (#0, #1… in the project state). Needs region, index.",
+  "name": "region_fx",
+  "inputSchema": {
+   "required": [
+    "action"
+   ],
+   "type": "object",
+   "properties": {
+    "region": {
+     "description": "Region id from the project state (first 8 characters of its uid).",
+     "type": "string"
+    },
+    "every_bar": {
+     "description": "set: true repeats the effect in every bar of the region.",
+     "type": "boolean"
     },
     "at_beat": {
      "type": "number",
      "description": "add: where the effect starts, in beats from the region start."
     },
+    "index": {
+     "description": "set, remove: the effect's number on the region, #0 = first, from get_project.",
+     "type": "integer"
+    },
+    "length_beats": {
+     "type": "number",
+     "description": "set: new length in beats."
+    },
     "effect": {
+     "type": "string",
+     "description": "add: which transition effect (see the list above).",
      "enum": [
       "rise",
       "filterIn",
@@ -572,50 +590,36 @@
       "riser",
       "downlifter",
       "drop"
-     ],
-     "type": "string",
-     "description": "add: which transition effect (see the list above)."
-    },
-    "every_bar": {
-     "type": "boolean",
-     "description": "set: true repeats the effect in every bar of the region."
-    },
-    "index": {
-     "type": "integer",
-     "description": "set, remove: the effect's number on the region, #0 = first, from get_project."
-    },
-    "length_beats": {
-     "type": "number",
-     "description": "set: new length in beats."
-    },
-    "region": {
-     "description": "Region id from the project state (first 8 characters of its uid).",
-     "type": "string"
+     ]
     },
     "start_beat": {
-     "type": "number",
-     "description": "set: new start in beats from the region start."
+     "description": "set: new start in beats from the region start.",
+     "type": "number"
+    },
+    "action": {
+     "type": "string",
+     "description": "What to do: add, set or remove.",
+     "enum": [
+      "add",
+      "set",
+      "remove"
+     ]
     }
-   },
-   "required": [
-    "action"
-   ],
-   "type": "object"
-  },
-  "annotations": {
-   "destructiveHint": true,
-   "openWorldHint": false,
-   "readOnlyHint": false
+   }
   }
  },
  {
   "name": "set_tempo",
-  "description": "Set the song tempo in BPM. Regions stay on their bars, so the whole song plays faster or slower. Use it when the user asks for a slower or faster beat. Undo with history.",
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": false,
+   "destructiveHint": false
+  },
   "inputSchema": {
    "properties": {
     "bpm": {
-     "type": "number",
-     "description": "Tempo in beats per minute, 50 to 180. Lofi is usually 70-90, boom bap 85-95."
+     "description": "Tempo in beats per minute, 50 to 180. Lofi is usually 70-90, boom bap 85-95.",
+     "type": "number"
     }
    },
    "required": [
@@ -623,11 +627,7 @@
    ],
    "type": "object"
   },
-  "annotations": {
-   "destructiveHint": false,
-   "openWorldHint": false,
-   "readOnlyHint": false
-  }
+  "description": "Set the song tempo in BPM. Regions stay on their bars, so the whole song plays faster or slower. Use it when the user asks for a slower or faster beat. Undo with history."
  },
  {
   "name": "set_instrument",
@@ -635,32 +635,42 @@
   "inputSchema": {
    "properties": {
     "params": {
-     "type": "object",
-     "description": "Knob values by key, for example {\"tone\": 40, \"swing\": 58}. Keys depend on the track's instrument."
+     "description": "Knob values by key, for example {\"tone\": 40, \"swing\": 58}. Keys depend on the track's instrument.",
+     "type": "object"
     },
     "track": {
-     "description": "Track: its number from the top (\"3\"), or the quoted internal name from the project state.",
-     "type": "string"
+     "type": "string",
+     "description": "Track: its number from the top (\"3\"), or the quoted internal name from the project state."
     }
    },
+   "type": "object",
    "required": [
     "track",
     "params"
-   ],
-   "type": "object"
+   ]
   },
   "annotations": {
+   "readOnlyHint": false,
    "destructiveHint": false,
-   "openWorldHint": false,
-   "readOnlyHint": false
+   "openWorldHint": false
   }
  },
  {
+  "description": "Mix and master the whole song automatically in a style: sets levels and replaces the plugins on every track and the master bus, drums stay uncompressed. Returns per-track changes, master metrics before and after and a drum guard. dry_run only plans and predicts. Undo with history. Use mix_track for one track and set_master_gain only to change the final level.",
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "openWorldHint": false
+  },
   "name": "mix_and_master",
-  "description": "Mix and master the whole song automatically in a style: sets levels and replaces the plugins on every track and the master bus. Takes a few seconds; undo with history. Use mix_track for one track and set_master_gain only to change the final level.",
   "inputSchema": {
+   "required": [
+    "style"
+   ],
+   "type": "object",
    "properties": {
     "style": {
+     "type": "string",
      "enum": [
       "boom_bap",
       "boom_bap_dusty",
@@ -692,27 +702,30 @@
       "ambient_tape",
       "ambient_space"
      ],
-     "type": "string",
-     "description": "Mix style, for example boom_bap_dusty, lofi_cassette or jazzhop_smoky."
+     "description": "Mix style, for example boom_bap_dusty, lofi_cassette or jazzhop_smoky. Lo-fi, jazzhop and chill styles aim at -14 to -12 LUFS."
+    },
+    "dry_run": {
+     "type": "boolean",
+     "description": "true: render the planned mix aside and return the changes and predicted metrics without changing the song."
     }
-   },
-   "required": [
-    "style"
-   ],
-   "type": "object"
-  },
-  "annotations": {
-   "destructiveHint": false,
-   "openWorldHint": false,
-   "readOnlyHint": false
+   }
   }
  },
  {
-  "name": "mix_track",
-  "description": "Mix one track as a given instrument: listens to it and replaces its plugins with a chain fitted to that sound. Loudness stays the same and drums are never compressed. Undo with history. Use mix_and_master for the whole song.",
+  "description": "Mix one track as a given instrument: listens to it and replaces its plugins with a chain fitted to that sound. Loudness stays the same and drums are never compressed. Undo with history. Use mix_and_master for the whole song. Returns the chain and the track's loudness, peaks and crest factor before and after, with a drum guard on drum tracks.",
   "inputSchema": {
    "properties": {
+    "dry_run": {
+     "description": "true: build the chain and run the track's dry sound through it aside; returns the plan and predicted metrics without changing the song.",
+     "type": "boolean"
+    },
+    "track": {
+     "type": "string",
+     "description": "Track: its number from the top (\"3\"), or the quoted internal name from the project state."
+    },
     "sound": {
+     "type": "string",
+     "description": "What the track is, for example kick, hats, rhodes or bass_upright. It picks the chain.",
      "enum": [
       "kick",
       "snare",
@@ -801,31 +814,35 @@
       "rain",
       "vinyl_noise",
       "hiss"
-     ],
-     "type": "string",
-     "description": "What the track is, for example kick, hats, rhodes or bass_upright. It picks the chain."
-    },
-    "track": {
-     "description": "Track: its number from the top (\"3\"), or the quoted internal name from the project state.",
-     "type": "string"
+     ]
     }
    },
+   "type": "object",
    "required": [
     "track",
     "sound"
-   ],
-   "type": "object"
+   ]
   },
+  "name": "mix_track",
   "annotations": {
-   "destructiveHint": false,
    "openWorldHint": false,
-   "readOnlyHint": false
+   "readOnlyHint": false,
+   "destructiveHint": false
   }
  },
  {
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": false,
+   "destructiveHint": false
+  },
   "name": "transport",
   "description": "Control playback: play, pause, move the playhead, loop bars of the song or switch the metronome. These are not edits and do not go into undo.\nplay: Play the song from the playhead.\npause: Pause.\nseek: Move the playhead to bar.\nloop: Loop playback on the main timeline (the Loop key in the transport, like Cycle in Logic): turn it on or off and pick the bars it repeats. Give from_bar and to_bar (to_bar is exclusive: 5 to 9 loops bars 5, 6, 7 and 8), or a section number to loop that section. Picking bars turns the loop on. Not an edit: it does not go into undo.\nmetronome: Turn the metronome click on or off. It is heard while the song plays or records and never gets into a bounce. Needs on.",
   "inputSchema": {
+   "type": "object",
+   "required": [
+    "action"
+   ],
    "properties": {
     "action": {
      "enum": [
@@ -835,43 +852,33 @@
       "loop",
       "metronome"
      ],
-     "type": "string",
-     "description": "What to do: play, pause, seek, loop or metronome."
+     "description": "What to do: play, pause, seek, loop or metronome.",
+     "type": "string"
+    },
+    "to_bar": {
+     "type": "number",
+     "description": "Loop end, exclusive. Bars count from 1 like the app display."
     },
     "bar": {
-     "description": "For seek. Bars count from 1 like the app display; 12.5 is the middle of bar 12.",
-     "type": "number"
-    },
-    "from_bar": {
-     "description": "Loop start. Bars count from 1 like the app display.",
-     "type": "number"
+     "type": "number",
+     "description": "For seek. Bars count from 1 like the app display; 12.5 is the middle of bar 12."
     },
     "on": {
-     "type": "boolean",
-     "description": "loop, metronome: true turns it on, false turns it off."
+     "description": "loop, metronome: true turns it on, false turns it off.",
+     "type": "boolean"
+    },
+    "from_bar": {
+     "type": "number",
+     "description": "Loop start. Bars count from 1 like the app display."
     },
     "section": {
      "description": "Loop this section, 1 = first.",
      "type": "integer"
-    },
-    "to_bar": {
-     "description": "Loop end, exclusive. Bars count from 1 like the app display.",
-     "type": "number"
     }
-   },
-   "required": [
-    "action"
-   ],
-   "type": "object"
-  },
-  "annotations": {
-   "destructiveHint": false,
-   "openWorldHint": false,
-   "readOnlyHint": false
+   }
   }
  },
  {
-  "name": "get_selection",
   "description": "Read what the user has selected or open in the app right now: selected regions (ids, tracks with numbers, bars), selected track, section and effects, the playhead and insert point, the open instrument or plugin window and the view. Read-only. Use it when the user says this, here, selected or these.",
   "inputSchema": {
    "properties": {},
@@ -880,73 +887,48 @@
   },
   "annotations": {
    "destructiveHint": false,
-   "openWorldHint": false,
-   "readOnlyHint": true
-  }
+   "readOnlyHint": true,
+   "openWorldHint": false
+  },
+  "name": "get_selection"
  },
  {
-  "name": "view",
-  "description": "Change what the user sees: select regions, a track or a section, switch the view and zoom, or open and close windows. Changes only the screen, never the song, and does not go into undo.\nselect: Select regions, a track or a section in the app so the user sees what you mean, and scroll to it. Empty call clears the selection.\nshow: Switch the main view (arrange, mix, effects) and zoom: fit the song, zoom to the selection or show the playhead.\nopen_window: Open or close a window in the app: the instrument of a region or track (piano roll or Dusk 16), the sound editor of a region, or a plugin's window. close closes all of them. Needs what.",
   "inputSchema": {
    "properties": {
-    "action": {
-     "enum": [
-      "select",
-      "show",
-      "open_window"
-     ],
-     "type": "string",
-     "description": "What to do: select, show or open_window."
-    },
-    "add": {
-     "type": "boolean",
-     "description": "select: true adds to the current selection instead of replacing it."
-    },
-    "index": {
-     "type": "integer",
-     "description": "open_window plugin: the plugin's number on the strip, #0 = first."
-    },
-    "mode": {
-     "enum": [
-      "arrange",
-      "mix",
-      "effects"
-     ],
-     "type": "string",
-     "description": "show: main view to switch to."
-    },
-    "region": {
-     "description": "Region id from the project state (first 8 characters of its uid).",
-     "type": "string"
-    },
-    "regions": {
-     "description": "Region ids.",
-     "items": {
-      "type": "string"
-     },
-     "type": "array"
-    },
-    "section": {
-     "description": "Section number from the left, 1 = first.",
-     "type": "integer"
-    },
-    "strip": {
-     "type": "string",
-     "description": "open_window plugin: track name, or \"master\", that holds the plugin."
-    },
-    "track": {
-     "description": "Track: its number from the top (\"3\"), or its quoted internal name.",
-     "type": "string"
-    },
     "what": {
+     "description": "open_window: which window to open, or close to close all of them.",
+     "type": "string",
      "enum": [
       "instrument",
       "sound_editor",
       "plugin",
       "close"
-     ],
+     ]
+    },
+    "region": {
+     "description": "Region id from the project state (first 8 characters of its uid).",
+     "type": "string"
+    },
+    "track": {
      "type": "string",
-     "description": "open_window: which window to open, or close to close all of them."
+     "description": "Track: its number from the top (\"3\"), or its quoted internal name."
+    },
+    "mode": {
+     "type": "string",
+     "enum": [
+      "arrange",
+      "mix",
+      "effects"
+     ],
+     "description": "show: main view to switch to."
+    },
+    "section": {
+     "description": "Section number from the left, 1 = first.",
+     "type": "integer"
+    },
+    "index": {
+     "description": "open_window plugin: the plugin's number on the strip, #0 = first.",
+     "type": "integer"
     },
     "zoom": {
      "enum": [
@@ -956,6 +938,30 @@
      ],
      "type": "string",
      "description": "show: fit the whole song, zoom to the selection, or scroll to the playhead."
+    },
+    "strip": {
+     "type": "string",
+     "description": "open_window plugin: track name, or \"master\", that holds the plugin."
+    },
+    "regions": {
+     "items": {
+      "type": "string"
+     },
+     "description": "Region ids.",
+     "type": "array"
+    },
+    "add": {
+     "description": "select: true adds to the current selection instead of replacing it.",
+     "type": "boolean"
+    },
+    "action": {
+     "enum": [
+      "select",
+      "show",
+      "open_window"
+     ],
+     "description": "What to do: select, show or open_window.",
+     "type": "string"
     }
    },
    "required": [
@@ -964,87 +970,111 @@
    "type": "object"
   },
   "annotations": {
-   "destructiveHint": false,
+   "readOnlyHint": false,
    "openWorldHint": false,
-   "readOnlyHint": false
-  }
+   "destructiveHint": false
+  },
+  "name": "view",
+  "description": "Change what the user sees: select regions, a track or a section, switch the view and zoom, or open and close windows. Changes only the screen, never the song, and does not go into undo.\nselect: Select regions, a track or a section in the app so the user sees what you mean, and scroll to it. Empty call clears the selection.\nshow: Switch the main view (arrange, mix, effects) and zoom: fit the song, zoom to the selection or show the playhead.\nopen_window: Open or close a window in the app: the instrument of a region or track (piano roll or Dusk 16), the sound editor of a region, or a plugin's window. close closes all of them. Needs what."
  },
  {
   "name": "fit_to_beat",
-  "description": "Put the hits of a recorded audio region on the song grid without changing pitch; a take played at another tempo is brought to the song tempo first. Use it after recording or importing a loose take. Undo with history, or grid as_played to bring the original back.",
   "inputSchema": {
+   "type": "object",
+   "required": [
+    "region"
+   ],
    "properties": {
     "grid": {
+     "description": "Grid for the hits: 1/4, 1/8 (default, keeps the swing of the sixteenths) or 1/16. as_played restores the original timing.",
+     "type": "string",
      "enum": [
       "1/4",
       "1/8",
       "1/16",
       "as_played"
-     ],
-     "type": "string",
-     "description": "Grid for the hits: 1/4, 1/8 (default, keeps the swing of the sixteenths) or 1/16. as_played restores the original timing."
+     ]
     },
     "region": {
      "description": "Region id from the project state (first 8 characters of its uid).",
      "type": "string"
     }
-   },
-   "required": [
-    "region"
-   ],
-   "type": "object"
+   }
   },
   "annotations": {
-   "destructiveHint": false,
    "openWorldHint": false,
+   "destructiveHint": false,
    "readOnlyHint": false
-  }
+  },
+  "description": "Put the hits of a recorded audio region on the song grid without changing pitch; a take played at another tempo is brought to the song tempo first. Use it after recording or importing a loose take. Undo with history, or grid as_played to bring the original back."
  },
  {
-  "name": "history",
+  "annotations": {
+   "destructiveHint": false,
+   "readOnlyHint": false,
+   "openWorldHint": false
+  },
   "description": "Undo or redo changes in the app, like ⌘Z and ⇧⌘Z. Use it to take back your own edits when the user does not like them.\nundo: Undo the last change in the app (⌘Z). steps repeats it.\nredo: Redo the last undone change.",
   "inputSchema": {
+   "type": "object",
    "properties": {
-    "action": {
-     "enum": [
-      "undo",
-      "redo"
-     ],
-     "type": "string",
-     "description": "undo or redo."
-    },
     "steps": {
      "type": "integer",
      "description": "How many changes to undo or redo, default 1."
+    },
+    "action": {
+     "description": "undo or redo.",
+     "type": "string",
+     "enum": [
+      "undo",
+      "redo"
+     ]
     }
    },
    "required": [
     "action"
-   ],
-   "type": "object"
+   ]
   },
-  "annotations": {
-   "destructiveHint": false,
-   "openWorldHint": false,
-   "readOnlyHint": false
-  }
+  "name": "history"
  },
  {
-  "name": "section",
-  "description": "Manage song sections (intro, verse, hook, bridge, break, outro): add, remove, move or rename them. Remove deletes everything in those bars on every track and the song closes up; undo with history. Use it to change the song structure; use clear_range to empty bars of one track.\nadd: Add a song section (intro, verse, hook, bridge, break, outro). source beat fills it with a fitting part of the song, empty leaves it silent. It goes at the end, before an outro. Needs kind.\nremove: Remove one or more sections and everything in them; the song closes up. One undo step.\nmove: Move a whole section (all tracks) to another position in the song order. Needs section, to.\nrename: Change the kind of a section (hook to bridge): its name and color change, regions stay. Needs section, kind.",
   "inputSchema": {
+   "type": "object",
+   "required": [
+    "action"
+   ],
    "properties": {
+    "sections": {
+     "description": "Several section numbers at once, 1 = first.",
+     "items": {
+      "type": "integer"
+     },
+     "type": "array"
+    },
+    "to": {
+     "type": "integer",
+     "description": "New position, 1 = first."
+    },
     "action": {
+     "type": "string",
      "enum": [
       "add",
       "remove",
       "move",
       "rename"
      ],
-     "type": "string",
      "description": "What to do: add, remove, move or rename."
     },
+    "source": {
+     "enum": [
+      "beat",
+      "empty"
+     ],
+     "description": "add: beat fills the new section with a fitting part of the song, empty leaves it silent.",
+     "type": "string"
+    },
     "kind": {
+     "type": "string",
      "enum": [
       "intro",
       "verse",
@@ -1053,95 +1083,95 @@
       "break",
       "outro"
      ],
-     "type": "string",
      "description": "add, rename: the kind of section."
     },
     "section": {
      "description": "Section number from the left, 1 = first.",
      "type": "integer"
-    },
-    "sections": {
-     "description": "Several section numbers at once, 1 = first.",
-     "items": {
-      "type": "integer"
-     },
-     "type": "array"
-    },
-    "source": {
-     "enum": [
-      "beat",
-      "empty"
-     ],
-     "type": "string",
-     "description": "add: beat fills the new section with a fitting part of the song, empty leaves it silent."
-    },
-    "to": {
-     "description": "New position, 1 = first.",
-     "type": "integer"
     }
-   },
-   "required": [
-    "action"
-   ],
-   "type": "object"
+   }
   },
   "annotations": {
-   "destructiveHint": true,
    "openWorldHint": false,
+   "destructiveHint": true,
    "readOnlyHint": false
-  }
+  },
+  "description": "Manage song sections (intro, verse, hook, bridge, break, outro): add, remove, move or rename them. Remove deletes everything in those bars on every track and the song closes up; undo with history. Use it to change the song structure; use clear_range to empty bars of one track.\nadd: Add a song section (intro, verse, hook, bridge, break, outro). source beat fills it with a fitting part of the song, empty leaves it silent. It goes at the end, before an outro. Needs kind.\nremove: Remove one or more sections and everything in them; the song closes up. One undo step.\nmove: Move a whole section (all tracks) to another position in the song order. Needs section, to.\nrename: Change the kind of a section (hook to bridge): its name and color change, regions stay. Needs section, kind.",
+  "name": "section"
  },
  {
-  "name": "set_key",
   "description": "Set the song key used by the piano roll and by the note tools. It does not move existing notes; use transform_notes with to_scale for that. Undo with history.",
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "openWorldHint": false
+  },
+  "name": "set_key",
   "inputSchema": {
+   "type": "object",
    "properties": {
     "root": {
      "type": "string",
      "description": "Root note, like C, F#, Bb."
     },
     "scale": {
+     "description": "Scale of the key.",
      "enum": [
       "major",
       "minor",
       "dorian",
       "mixolydian"
      ],
-     "type": "string",
-     "description": "Scale of the key."
+     "type": "string"
     }
    },
    "required": [
     "root",
     "scale"
-   ],
-   "type": "object"
-  },
-  "annotations": {
-   "destructiveHint": false,
-   "openWorldHint": false,
-   "readOnlyHint": false
+   ]
   }
  },
  {
   "name": "write_chords",
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "openWorldHint": false
+  },
   "description": "Write a chord progression as a notes region from chord names like Cm9, Fmaj7, Bb7, Ab/C, Gsus4, Ddim. Plays on the given track, or on a new track with the instrument when track is empty. Use it instead of set_region_notes for chords. Undo with history.",
   "inputSchema": {
+   "required": [
+    "chords",
+    "start_bar"
+   ],
+   "type": "object",
    "properties": {
+    "track": {
+     "type": "string",
+     "description": "Track: its number from the top (\"3\"), or its quoted internal name."
+    },
+    "start_bar": {
+     "description": "Where the progression starts. Bars count from 1 like the app display.",
+     "type": "number"
+    },
     "bars_per_chord": {
      "type": "number",
      "description": "How many bars each chord lasts, default 1."
     },
-    "bass": {
-     "description": "Add the root an octave lower.",
-     "type": "boolean"
+    "vel": {
+     "type": "number",
+     "description": "Velocity 0-1, default 0.7."
+    },
+    "loop": {
+     "type": "boolean",
+     "description": "Loop the progression to the end of the song."
     },
     "chords": {
      "items": {
       "type": "string"
      },
-     "type": "array",
-     "description": "Chord names in order, for example [\"Cm9\", \"Fm7\", \"Bbmaj7\", \"G7\"]."
+     "description": "Chord names in order, for example [\"Cm9\", \"Fm7\", \"Bbmaj7\", \"G7\"].",
+     "type": "array"
     },
     "instrument": {
      "enum": [
@@ -1152,17 +1182,9 @@
      "type": "string",
      "description": "Instrument of the new track when track is empty."
     },
-    "loop": {
-     "description": "Loop the progression to the end of the song.",
-     "type": "boolean"
-    },
     "octave": {
-     "description": "Octave of the root, 3 or 4 (default 3: C3 = MIDI 48).",
-     "type": "integer"
-    },
-    "start_bar": {
-     "description": "Where the progression starts. Bars count from 1 like the app display.",
-     "type": "number"
+     "type": "integer",
+     "description": "Octave of the root, 3 or 4 (default 3: C3 = MIDI 48)."
     },
     "style": {
      "enum": [
@@ -1170,312 +1192,296 @@
       "stabs",
       "arp"
      ],
-     "type": "string",
-     "description": "block holds each chord, stabs plays it on every beat, arp runs eighths up and down."
-    },
-    "track": {
-     "description": "Track: its number from the top (\"3\"), or its quoted internal name.",
+     "description": "block holds each chord, stabs plays it on every beat, arp runs eighths up and down.",
      "type": "string"
     },
-    "vel": {
-     "type": "number",
-     "description": "Velocity 0-1, default 0.7."
+    "bass": {
+     "type": "boolean",
+     "description": "Add the root an octave lower."
     }
-   },
-   "required": [
-    "chords",
-    "start_bar"
-   ],
-   "type": "object"
-  },
-  "annotations": {
-   "destructiveHint": false,
-   "openWorldHint": false,
-   "readOnlyHint": false
+   }
   }
  },
  {
   "name": "transform_notes",
   "description": "Change notes of many regions at once: transpose, move to another scale on the same degrees (minor for sadder, major for happier), quantize, scale velocities or shift octaves. Applies to the given regions, or to every notes region of a track. Use it instead of rewriting notes one by one. Undo with history.",
   "inputSchema": {
+   "type": "object",
    "properties": {
-    "octave": {
-     "type": "integer",
-     "description": "Octaves up (positive) or down (negative)."
-    },
-    "quantize": {
-     "type": "number",
-     "description": "Grid in beats: 0.25 = sixteenths, 0.5 = eighths, 1 = quarters."
-    },
-    "regions": {
-     "description": "Region ids.",
-     "items": {
-      "type": "string"
-     },
-     "type": "array"
-    },
-    "strength": {
-     "description": "Quantize strength 0-1.",
-     "type": "number"
-    },
     "to_scale": {
+     "type": "string",
      "enum": [
       "major",
       "minor",
       "dorian",
       "mixolydian"
      ],
-     "type": "string",
      "description": "Move notes to this scale on the same degrees, keeping the root."
-    },
-    "track": {
-     "description": "Track: its number from the top (\"3\"), or its quoted internal name.",
-     "type": "string"
     },
     "transpose": {
      "type": "number",
      "description": "Semitones up (positive) or down (negative)."
     },
+    "regions": {
+     "items": {
+      "type": "string"
+     },
+     "description": "Region ids.",
+     "type": "array"
+    },
+    "track": {
+     "type": "string",
+     "description": "Track: its number from the top (\"3\"), or its quoted internal name."
+    },
+    "quantize": {
+     "type": "number",
+     "description": "Grid in beats: 0.25 = sixteenths, 0.5 = eighths, 1 = quarters."
+    },
+    "strength": {
+     "type": "number",
+     "description": "Quantize strength 0-1."
+    },
     "velocity": {
      "description": "Multiply velocities.",
      "type": "number"
+    },
+    "octave": {
+     "type": "integer",
+     "description": "Octaves up (positive) or down (negative)."
     }
    },
-   "required": [],
-   "type": "object"
+   "required": []
   },
   "annotations": {
    "destructiveHint": false,
-   "openWorldHint": false,
-   "readOnlyHint": false
+   "readOnlyHint": false,
+   "openWorldHint": false
   }
  },
  {
-  "name": "sound",
-  "description": "Choose the sound of a pitched track or the drum kit of a Dusk 16 track: list the choices, or set one. Set replaces the sound, notes stay; undo with history. Use it when the user wants another piano, Rhodes, guitar or drum kit; use set_instrument to tweak the current one.\nlist: List the sounds a pitched track can play (synths and the sample library: pianos, Rhodes, strings, guitars…) or the drum kits for a Dusk 16 track. Needs track.\nset: Change the sound of a pitched track (a name or id from sound action list) or the drum kit of a Dusk 16 track. Needs track, sound.",
   "inputSchema": {
+   "type": "object",
    "properties": {
+    "sound": {
+     "description": "set: a name or id from sound action list.",
+     "type": "string"
+    },
     "action": {
+     "type": "string",
+     "description": "list or set.",
      "enum": [
       "list",
       "set"
-     ],
-     "type": "string",
-     "description": "list or set."
-    },
-    "sound": {
-     "type": "string",
-     "description": "set: a name or id from sound action list."
+     ]
     },
     "track": {
-     "description": "Track: its number from the top (\"3\"), or its quoted internal name.",
-     "type": "string"
+     "type": "string",
+     "description": "Track: its number from the top (\"3\"), or its quoted internal name."
     }
    },
    "required": [
     "action"
-   ],
-   "type": "object"
+   ]
   },
+  "name": "sound",
   "annotations": {
+   "readOnlyHint": false,
    "destructiveHint": false,
-   "openWorldHint": false,
-   "readOnlyHint": false
-  }
+   "openWorldHint": false
+  },
+  "description": "Choose the sound of a pitched track or the drum kit of a Dusk 16 track: list the choices, or set one. Set replaces the sound, notes stay; undo with history. Use it when the user wants another piano, Rhodes, guitar or drum kit; use set_instrument to tweak the current one.\nlist: List the sounds a pitched track can play (synths and the sample library: pianos, Rhodes, strings, guitars…) or the drum kits for a Dusk 16 track. Needs track.\nset: Change the sound of a pitched track (a name or id from sound action list) or the drum kit of a Dusk 16 track. Needs track, sound."
  },
  {
-  "name": "edit_drum_pad",
-  "description": "Change one pad of a Dusk 16 drum track: name, tuning, level, pan, trim, stretch, envelope, choke group, reverse, mute, solo, step division or a new sample. Only the fields you give change. Use it to shape one drum sound; use sound action set to change the whole kit. Undo with history.",
+  "annotations": {
+   "readOnlyHint": false,
+   "openWorldHint": false,
+   "destructiveHint": false
+  },
   "inputSchema": {
+   "required": [
+    "track",
+    "pad"
+   ],
    "properties": {
     "attack_ms": {
      "type": "number",
      "description": "Fade-in of each hit in milliseconds."
     },
-    "choke": {
-     "type": "integer",
-     "description": "Choke group number; pads in one group cut each other off (open and closed hats). 0 = none."
+    "solo": {
+     "description": "true solos the pad.",
+     "type": "boolean"
     },
-    "div": {
-     "type": "integer",
-     "description": "Step division of the pad's lane: 1, 2, 3, 4, 6 or 8 steps per beat."
-    },
-    "end": {
-     "type": "number",
-     "description": "Trim end, 0-1 of the sample."
-    },
-    "gain_db": {
-     "type": "number",
-     "description": "Pad level in dB."
+    "tune": {
+     "description": "Tuning in semitones; fractions are cents (0.5 = 50 cents).",
+     "type": "number"
     },
     "mute": {
      "type": "boolean",
      "description": "true mutes the pad."
     },
-    "name": {
+    "sample": {
      "type": "string",
-     "description": "New pad name."
+     "description": "Absolute path of an audio file."
     },
-    "pad": {
-     "description": "Pad number 0-15.",
+    "choke": {
+     "type": "integer",
+     "description": "Choke group number; pads in one group cut each other off (open and closed hats). 0 = none."
+    },
+    "stretch": {
+     "description": "Time stretch, same pitch: 2 = twice as long, 0.25 to 4.",
+     "type": "number"
+    },
+    "div": {
+     "description": "Step division of the pad's lane: 1, 2, 3, 4, 6 or 8 steps per beat.",
      "type": "integer"
+    },
+    "track": {
+     "type": "string",
+     "description": "Track: its number from the top (\"3\"), or its quoted internal name."
     },
     "pan": {
      "type": "number",
      "description": "Pan from -1 (left) to 1 (right)."
     },
-    "release_ms": {
+    "end": {
      "type": "number",
-     "description": "Fade-out after the hit in milliseconds."
+     "description": "Trim end, 0-1 of the sample."
     },
     "reverse": {
      "type": "boolean",
      "description": "true plays the sample backwards."
     },
-    "sample": {
-     "description": "Absolute path of an audio file.",
-     "type": "string"
+    "release_ms": {
+     "type": "number",
+     "description": "Fade-out after the hit in milliseconds."
     },
-    "solo": {
-     "type": "boolean",
-     "description": "true solos the pad."
+    "pad": {
+     "type": "integer",
+     "description": "Pad number 0-15."
+    },
+    "name": {
+     "type": "string",
+     "description": "New pad name."
     },
     "start": {
-     "type": "number",
-     "description": "Trim start, 0-1 of the sample."
-    },
-    "stretch": {
-     "type": "number",
-     "description": "Time stretch, same pitch: 2 = twice as long, 0.25 to 4."
-    },
-    "track": {
-     "description": "Track: its number from the top (\"3\"), or its quoted internal name.",
-     "type": "string"
-    },
-    "tune": {
-     "type": "number",
-     "description": "Tuning in semitones; fractions are cents (0.5 = 50 cents)."
-    }
-   },
-   "required": [
-    "track",
-    "pad"
-   ],
-   "type": "object"
-  },
-  "annotations": {
-   "destructiveHint": false,
-   "openWorldHint": false,
-   "readOnlyHint": false
-  }
- },
- {
-  "name": "set_region_audio",
-  "description": "Change pitch, timing and level of an audio region: pitch in semitones and cents without changing length, stretch, warp to the song tempo, reverse, fades and clip gain. Only the fields you give change. Use it on samples and recorded takes; use transform_notes for notes regions. Undo with history.",
-  "inputSchema": {
-   "properties": {
-    "bpm": {
-     "type": "number",
-     "description": "The tempo the sample was recorded in, used by warp."
-    },
-    "fade_in_ms": {
-     "type": "number",
-     "description": "Fade-in length in milliseconds."
-    },
-    "fade_out_ms": {
-     "type": "number",
-     "description": "Fade-out length in milliseconds."
+     "description": "Trim start, 0-1 of the sample.",
+     "type": "number"
     },
     "gain_db": {
      "type": "number",
-     "description": "Clip gain in dB."
-    },
-    "pitch_cents": {
-     "type": "number",
-     "description": "Fine pitch shift in cents."
-    },
-    "pitch_semis": {
-     "type": "number",
-     "description": "Pitch shift in semitones, length stays."
-    },
+     "description": "Pad level in dB."
+    }
+   },
+   "type": "object"
+  },
+  "name": "edit_drum_pad",
+  "description": "Change one pad of a Dusk 16 drum track: name, tuning, level, pan, trim, stretch, envelope, choke group, reverse, mute, solo, step division or a new sample. Only the fields you give change. Use it to shape one drum sound; use sound action set to change the whole kit. Undo with history."
+ },
+ {
+  "description": "Change pitch, timing and level of an audio region: pitch in semitones and cents without changing length, stretch, warp to the song tempo, reverse, fades and clip gain. Only the fields you give change. Use it on samples and recorded takes; use transform_notes for notes regions. Undo with history.",
+  "name": "set_region_audio",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
     "region": {
      "description": "Region id from the project state (first 8 characters of its uid).",
      "type": "string"
+    },
+    "warp": {
+     "type": "boolean",
+     "description": "true makes the sample follow the song tempo."
     },
     "reverse": {
      "type": "boolean",
      "description": "true plays the audio backwards."
     },
+    "pitch_cents": {
+     "description": "Fine pitch shift in cents.",
+     "type": "number"
+    },
+    "gain_db": {
+     "description": "Clip gain in dB.",
+     "type": "number"
+    },
     "stretch": {
      "type": "number",
      "description": "Time stretch, same pitch: 2 = twice as slow."
     },
-    "warp": {
-     "type": "boolean",
-     "description": "true makes the sample follow the song tempo."
+    "bpm": {
+     "description": "The tempo the sample was recorded in, used by warp.",
+     "type": "number"
+    },
+    "pitch_semis": {
+     "type": "number",
+     "description": "Pitch shift in semitones, length stays."
+    },
+    "fade_in_ms": {
+     "description": "Fade-in length in milliseconds.",
+     "type": "number"
+    },
+    "fade_out_ms": {
+     "description": "Fade-out length in milliseconds.",
+     "type": "number"
     }
    },
    "required": [
     "region"
-   ],
-   "type": "object"
+   ]
   },
+  "annotations": {
+   "readOnlyHint": false,
+   "openWorldHint": false,
+   "destructiveHint": false
+  }
+ },
+ {
   "annotations": {
    "destructiveHint": false,
    "openWorldHint": false,
    "readOnlyHint": false
-  }
- },
- {
+  },
   "name": "split_region",
   "description": "Cut a region in two at a bar; both halves keep the notes or audio they had and the answer gives the id of the right half. Use it before moving or changing only one part of a region. Undo with history.",
   "inputSchema": {
-   "properties": {
-    "at_bar": {
-     "description": "Where to cut. Bars count from 1 like the app display.",
-     "type": "number"
-    },
-    "region": {
-     "description": "Region id from the project state (first 8 characters of its uid).",
-     "type": "string"
-    }
-   },
+   "type": "object",
    "required": [
     "region",
     "at_bar"
    ],
-   "type": "object"
-  },
-  "annotations": {
-   "destructiveHint": false,
-   "openWorldHint": false,
-   "readOnlyHint": false
+   "properties": {
+    "region": {
+     "description": "Region id from the project state (first 8 characters of its uid).",
+     "type": "string"
+    },
+    "at_bar": {
+     "type": "number",
+     "description": "Where to cut. Bars count from 1 like the app display."
+    }
+   }
   }
  },
  {
-  "name": "set_master_gain",
-  "description": "Set the master output level of the whole song in dB. Use it to make the song quieter or louder without changing the mix; use mix_and_master to rebuild the mix. Undo with history.",
   "inputSchema": {
-   "properties": {
-    "db": {
-     "type": "number",
-     "description": "Master level in dB, 0 = unchanged; negative is quieter."
-    }
-   },
+   "type": "object",
    "required": [
     "db"
    ],
-   "type": "object"
+   "properties": {
+    "db": {
+     "description": "Master level in dB, 0 = unchanged; negative is quieter.",
+     "type": "number"
+    }
+   }
   },
+  "name": "set_master_gain",
+  "description": "Set the master output level of the whole song in dB. Use it to make the song quieter or louder without changing the mix; use mix_and_master to rebuild the mix. Undo with history.",
   "annotations": {
+   "readOnlyHint": false,
    "destructiveHint": false,
-   "openWorldHint": false,
-   "readOnlyHint": false
+   "openWorldHint": false
   }
  },
  {
-  "name": "add_vinyl",
-  "description": "Add a Vinyl track with record crackle that plays for the whole song. Use it when the user asks for vinyl, dust or crackle. Undo with history, or turn it down with set_track_mix.",
   "inputSchema": {
    "properties": {},
    "required": [],
@@ -1485,14 +1491,81 @@
    "destructiveHint": false,
    "openWorldHint": false,
    "readOnlyHint": false
-  }
+  },
+  "description": "Add a Vinyl track with record crackle that plays for the whole song. Use it when the user asks for vinyl, dust or crackle. Undo with history, or turn it down with set_track_mix.",
+  "name": "add_vinyl"
  },
  {
-  "name": "chop",
-  "description": "Chop samples with the Notch 32 chopper on a Chop track: load a sample, cut it into slices, edit cuts, write its lane and send it to the timeline. Use it when the user wants to flip or chop a sample; use import_audio to play a sample as it is. Every step is an edit you can undo with history.\nload: Load an audio file from this Mac (absolute path) into the Notch 32 chopper: it is cut into slices at its hits and lands as a Chop track whose region plays the slices in order. With track (a Chop track) it replaces that track's sample, notes stay on their slices; empty regions get the slices in order. Without path it lays an empty chopper to load a sample into later. With region instead of path the sound of that timeline region (an audio region, a recorded take or a notes part, rendered with its own effects) becomes the sample; the region stays where it is.\nslice: Cut the sample of a Chop track again: by hits (mode transient: sensitivity 0–1, higher cuts softer hits; min_ms 30–500, the shortest slice), on the beat of the sample (mode beats: beat_div in beats, 2 = half note, 1 = quarter, 0.5 = eighth, 0.25 = sixteenth), into equal parts (mode grid, grid 2–32) or keep the cuts and edit by hand (mode manual). Notes on slices that no longer exist are removed. Needs track, mode.\ntempo: Make a Chop track's sample follow the song tempo without changing pitch, with its hits on the beat. bpm corrects the sample's own tempo; fit false plays it as it is. Needs track.\ncut_add: Add a cut at position in the file (0 = start, 1 = end). Notes follow their slices. Needs track.\ncut_move: Move cut number slice (2 and up, the first is the file start) to position. Notes follow their slices. Needs track.\ncut_remove: Remove cut number slice: that slice joins the one before. Needs track.\nlane: Write the chopper's own lane (its sketch pattern): slices as bricks, each {beat, slice (1 = first), length in beats (optional: the slice's own length)}, bars 1–8. Replaces the lane. Then chop action send puts it on the timeline. Needs track, bricks.\nsend: Send to Timeline: put the chopper's lane on its Chop track as a notes region, at the playhead if free, else after the last region. Returns the region id. Needs track.",
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": false,
+   "destructiveHint": false
+  },
   "inputSchema": {
    "properties": {
+    "path": {
+     "type": "string",
+     "description": "load: absolute path of an audio file on this Mac."
+    },
+    "bars": {
+     "type": "number",
+     "description": "lane: length of the lane in bars, 1-8."
+    },
+    "mode": {
+     "description": "slice: transient, beats, grid or manual.",
+     "type": "string",
+     "enum": [
+      "transient",
+      "beats",
+      "grid",
+      "manual"
+     ]
+    },
+    "bpm": {
+     "description": "tempo: the sample's own tempo, if detected wrong.",
+     "type": "number"
+    },
+    "region": {
+     "description": "Region id from the project state (first 8 characters of its uid).",
+     "type": "string"
+    },
+    "at_bar": {
+     "type": "number",
+     "description": "Where the region starts on a new track. Bars count from 1 like the app display."
+    },
+    "track": {
+     "type": "string",
+     "description": "Track: its number from the top (\"3\"), or its quoted internal name."
+    },
+    "min_ms": {
+     "type": "number",
+     "description": "slice transient: shortest slice in ms, 30-500."
+    },
+    "bricks": {
+     "type": "array",
+     "description": "lane: slices to play, each {beat, slice (1 = first), length in beats (optional)}.",
+     "items": {
+      "properties": {
+       "slice": {
+        "type": "integer"
+       },
+       "beat": {
+        "type": "number"
+       },
+       "length": {
+        "type": "number"
+       }
+      },
+      "type": "object"
+     }
+    },
+    "beat_div": {
+     "type": "number",
+     "description": "slice beats: slice length in beats, 2 = half note, 1 = quarter, 0.5 = eighth, 0.25 = sixteenth."
+    },
     "action": {
+     "description": "What to do: load, slice, tempo, cut_add, cut_move, cut_remove, lane or send.",
+     "type": "string",
      "enum": [
       "load",
       "slice",
@@ -1502,179 +1575,113 @@
       "cut_remove",
       "lane",
       "send"
-     ],
-     "type": "string",
-     "description": "What to do: load, slice, tempo, cut_add, cut_move, cut_remove, lane or send."
-    },
-    "at_bar": {
-     "description": "Where the region starts on a new track. Bars count from 1 like the app display.",
-     "type": "number"
-    },
-    "bars": {
-     "type": "number",
-     "description": "lane: length of the lane in bars, 1-8."
-    },
-    "beat_div": {
-     "type": "number",
-     "description": "slice beats: slice length in beats, 2 = half note, 1 = quarter, 0.5 = eighth, 0.25 = sixteenth."
-    },
-    "bpm": {
-     "type": "number",
-     "description": "tempo: the sample's own tempo, if detected wrong."
-    },
-    "bricks": {
-     "items": {
-      "properties": {
-       "beat": {
-        "type": "number"
-       },
-       "length": {
-        "type": "number"
-       },
-       "slice": {
-        "type": "integer"
-       }
-      },
-      "type": "object"
-     },
-     "type": "array",
-     "description": "lane: slices to play, each {beat, slice (1 = first), length in beats (optional)}."
+     ]
     },
     "fit": {
-     "type": "boolean",
-     "description": "tempo: false plays the sample at its own speed."
+     "description": "tempo: false plays the sample at its own speed.",
+     "type": "boolean"
     },
     "grid": {
-     "type": "integer",
-     "description": "slice grid: number of equal slices, 2-32."
-    },
-    "min_ms": {
-     "type": "number",
-     "description": "slice transient: shortest slice in ms, 30-500."
-    },
-    "mode": {
-     "enum": [
-      "transient",
-      "beats",
-      "grid",
-      "manual"
-     ],
-     "type": "string",
-     "description": "slice: transient, beats, grid or manual."
-    },
-    "path": {
-     "type": "string",
-     "description": "load: absolute path of an audio file on this Mac."
-    },
-    "position": {
-     "description": "Place in the file, 0 = start, 1 = end.",
-     "type": "number"
-    },
-    "region": {
-     "description": "Region id from the project state (first 8 characters of its uid).",
-     "type": "string"
+     "description": "slice grid: number of equal slices, 2-32.",
+     "type": "integer"
     },
     "sensitivity": {
      "type": "number",
      "description": "slice transient: 0-1, higher cuts softer hits."
     },
+    "position": {
+     "type": "number",
+     "description": "Place in the file, 0 = start, 1 = end."
+    },
     "slice": {
      "description": "Slice number, 1 = first.",
      "type": "integer"
-    },
-    "track": {
-     "description": "Track: its number from the top (\"3\"), or its quoted internal name.",
-     "type": "string"
     }
    },
+   "type": "object",
    "required": [
     "action"
-   ],
-   "type": "object"
+   ]
   },
-  "annotations": {
-   "destructiveHint": false,
-   "openWorldHint": false,
-   "readOnlyHint": false
-  }
+  "name": "chop",
+  "description": "Chop samples with the Notch 32 chopper on a Chop track: load a sample, cut it into slices, edit cuts, write its lane and send it to the timeline. Use it when the user wants to flip or chop a sample; use import_audio to play a sample as it is. Every step is an edit you can undo with history.\nload: Load an audio file from this Mac (absolute path) into the Notch 32 chopper: it is cut into slices at its hits and lands as a Chop track whose region plays the slices in order. With track (a Chop track) it replaces that track's sample, notes stay on their slices; empty regions get the slices in order. Without path it lays an empty chopper to load a sample into later. With region instead of path the sound of that timeline region (an audio region, a recorded take or a notes part, rendered with its own effects) becomes the sample; the region stays where it is.\nslice: Cut the sample of a Chop track again: by hits (mode transient: sensitivity 0–1, higher cuts softer hits; min_ms 30–500, the shortest slice), on the beat of the sample (mode beats: beat_div in beats, 2 = half note, 1 = quarter, 0.5 = eighth, 0.25 = sixteenth), into equal parts (mode grid, grid 2–32) or keep the cuts and edit by hand (mode manual). Notes on slices that no longer exist are removed. Needs track, mode.\ntempo: Make a Chop track's sample follow the song tempo without changing pitch, with its hits on the beat. bpm corrects the sample's own tempo; fit false plays it as it is. Needs track.\ncut_add: Add a cut at position in the file (0 = start, 1 = end). Notes follow their slices. Needs track.\ncut_move: Move cut number slice (2 and up, the first is the file start) to position. Notes follow their slices. Needs track.\ncut_remove: Remove cut number slice: that slice joins the one before. Needs track.\nlane: Write the chopper's own lane (its sketch pattern): slices as bricks, each {beat, slice (1 = first), length in beats (optional: the slice's own length)}, bars 1–8. Replaces the lane. Then chop action send puts it on the timeline. Needs track, bricks.\nsend: Send to Timeline: put the chopper's lane on its Chop track as a notes region, at the playhead if free, else after the last region. Returns the region id. Needs track."
  },
  {
-  "name": "import_audio",
   "description": "Put an audio file from this Mac (a sample, loop, stem or reference) into the song as an audio region, on a track or a new one. It appears in a moment; call get_project for its id. Use chop action load instead to slice a sample. Undo with history.",
   "inputSchema": {
+   "type": "object",
    "properties": {
+    "track": {
+     "type": "string",
+     "description": "Track: its number from the top (\"3\"), or its quoted internal name."
+    },
+    "path": {
+     "description": "Absolute path of the audio file on this Mac.",
+     "type": "string"
+    },
     "at_bar": {
      "description": "Where it starts. Bars count from 1 like the app display.",
      "type": "number"
-    },
-    "path": {
-     "type": "string",
-     "description": "Absolute path of the audio file on this Mac."
-    },
-    "track": {
-     "description": "Track: its number from the top (\"3\"), or its quoted internal name.",
-     "type": "string"
     }
    },
    "required": [
     "path"
-   ],
-   "type": "object"
+   ]
   },
+  "name": "import_audio",
   "annotations": {
-   "destructiveHint": false,
    "openWorldHint": false,
-   "readOnlyHint": false
+   "readOnlyHint": false,
+   "destructiveHint": false
   }
  },
  {
   "name": "transcribe_audio",
-  "description": "Listen to an audio file or an audio region and write what it plays as notes: melody to a piano-roll track, or drums (kick, snare, hat) to Dusk 16. Use it to copy a sample, hum or beat the user sent. Works best on one clear voice or drum loop. Undo with history.",
   "inputSchema": {
    "properties": {
-    "as": {
-     "enum": [
-      "melody",
-      "drums"
-     ],
-     "type": "string",
-     "description": "melody writes notes on a piano-roll track, drums writes kick, snare and hats on Dusk 16."
+    "path": {
+     "description": "Absolute path of an audio file. Give path or region.",
+     "type": "string"
+    },
+    "region": {
+     "description": "Region id from the project state (first 8 characters of its uid).",
+     "type": "string"
     },
     "at_bar": {
      "description": "Where the notes start. Bars count from 1 like the app display.",
      "type": "number"
     },
     "instrument": {
+     "description": "melody: instrument of the new track.",
+     "type": "string",
      "enum": [
       "piano",
       "epiano",
       "pad"
+     ]
+    },
+    "as": {
+     "type": "string",
+     "enum": [
+      "melody",
+      "drums"
      ],
-     "type": "string",
-     "description": "melody: instrument of the new track."
-    },
-    "path": {
-     "type": "string",
-     "description": "Absolute path of an audio file. Give path or region."
-    },
-    "region": {
-     "description": "Region id from the project state (first 8 characters of its uid).",
-     "type": "string"
+     "description": "melody writes notes on a piano-roll track, drums writes kick, snare and hats on Dusk 16."
     }
    },
+   "type": "object",
    "required": [
     "as"
-   ],
-   "type": "object"
+   ]
   },
   "annotations": {
-   "destructiveHint": false,
    "openWorldHint": false,
+   "destructiveHint": false,
    "readOnlyHint": false
-  }
+  },
+  "description": "Listen to an audio file or an audio region and write what it plays as notes: melody to a piano-roll track, or drums (kick, snare, hat) to Dusk 16. Use it to copy a sample, hum or beat the user sent. Works best on one clear voice or drum loop. Undo with history."
  },
  {
-  "name": "split_instruments",
   "description": "Separate an audio region's sample into vocals, drums, bass and other. Each picked part lands on its own new track under the original, which goes silent. Use it to remove or reuse one part of a sample. Takes a while on long files; undo with history.",
   "inputSchema": {
    "properties": {
@@ -1682,22 +1689,22 @@
      "type": "boolean",
      "description": "true puts everything not picked on one more track (to remove drums: parts [drums], then delete the Drums track)."
     },
+    "region": {
+     "description": "Region id from the project state (first 8 characters of its uid).",
+     "type": "string"
+    },
     "parts": {
+     "description": "Which parts to separate: vocals, drums, bass, other.",
      "items": {
+      "type": "string",
       "enum": [
        "vocals",
        "drums",
        "bass",
        "other"
-      ],
-      "type": "string"
+      ]
      },
-     "type": "array",
-     "description": "Which parts to separate: vocals, drums, bass, other."
-    },
-    "region": {
-     "description": "Region id from the project state (first 8 characters of its uid).",
-     "type": "string"
+     "type": "array"
     }
    },
    "required": [
@@ -1706,15 +1713,19 @@
    "type": "object"
   },
   "annotations": {
-   "destructiveHint": false,
+   "readOnlyHint": false,
    "openWorldHint": false,
-   "readOnlyHint": false
-  }
+   "destructiveHint": false
+  },
+  "name": "split_instruments"
  },
  {
-  "name": "auto_bass",
   "description": "Write a bass line for a sample: listens to an audio region and writes a deep bass part on its chords, in the sample's key, on a new Finger Bass track right under it. Run again on the same sample, or give the bass region, to rewrite it in another style. Use it when a sample needs a bass line. Takes a few seconds, then call get_project. Undo with history.",
   "inputSchema": {
+   "type": "object",
+   "required": [
+    "region"
+   ],
    "properties": {
     "region": {
      "description": "Region id from the project state (first 8 characters of its uid).",
@@ -1727,52 +1738,59 @@
       "follow",
       "walk"
      ],
-     "type": "string",
-     "description": "boom_bap hits with the song's kicks, roots plays long root notes, follow copies the sample's bass rhythm, walk plays jazz-hop quarter notes."
+     "description": "boom_bap hits with the song's kicks, roots plays long root notes, follow copies the sample's bass rhythm, walk plays jazz-hop quarter notes.",
+     "type": "string"
     }
-   },
-   "required": [
-    "region"
-   ],
-   "type": "object"
+   }
   },
+  "name": "auto_bass",
   "annotations": {
-   "destructiveHint": false,
    "openWorldHint": false,
+   "destructiveHint": false,
    "readOnlyHint": false
   }
  },
  {
-  "name": "bounce_region",
+  "annotations": {
+   "openWorldHint": false,
+   "readOnlyHint": false,
+   "destructiveHint": false
+  },
   "description": "Render a notes region to audio in place (Bounce to Audio), or turn a bounced region back into notes with undo_bounce. Use it to edit a part as audio (reverse, stretch, chop). Undo with history.",
+  "name": "bounce_region",
   "inputSchema": {
+   "required": [
+    "region"
+   ],
+   "type": "object",
    "properties": {
     "region": {
      "description": "Region id from the project state (first 8 characters of its uid).",
      "type": "string"
     },
     "undo_bounce": {
-     "type": "boolean",
-     "description": "true turns a bounced audio region back into its original notes."
+     "description": "true turns a bounced audio region back into its original notes.",
+     "type": "boolean"
     }
-   },
-   "required": [
-    "region"
-   ],
-   "type": "object"
-  },
-  "annotations": {
-   "destructiveHint": false,
-   "openWorldHint": false,
-   "readOnlyHint": false
+   }
   }
  },
  {
-  "name": "recording",
   "description": "Record from an audio input (Akai MPC, USB interfaces, the mic): list inputs, add a Recording track, set its input, arm it, start and stop a take. Use it when the user plays or sings something in. A take replaces what was under it on that track; undo with history.\nlist_inputs: Audio inputs connected to this Mac (Akai MPC, Teenage Engineering, USB interfaces, the built-in mic) with their channel choices, for recording tracks.\nadd_track: Add a Recording track: an audio track with an input (like an audio track in Logic). It is named after the input; arm it with recording action arm. Without input, a connected external instrument is picked, else the system input.\nset_input: Change a Recording track's input, channels or monitoring. Needs track.\narm: Arm a Recording track for recording (the R key next to M and S), or disarm it. One track is armed at a time; arming shows its input level. Needs track.\nstart: Record a take on the armed Recording track (R) from the playhead while the song plays; with the song loop on, from the loop start to its end. The take lands as an audio region, latency-compensated, replacing what was under it on that track. bars stops after that many bars.\nstop: End the take and stop the song.",
+  "name": "recording",
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "openWorldHint": false
+  },
   "inputSchema": {
+   "required": [
+    "action"
+   ],
+   "type": "object",
    "properties": {
     "action": {
+     "description": "What to do: list_inputs, add_track, set_input, arm, start or stop.",
      "enum": [
       "list_inputs",
       "add_track",
@@ -1781,68 +1799,118 @@
       "start",
       "stop"
      ],
+     "type": "string"
+    },
+    "channels": {
      "type": "string",
-     "description": "What to do: list_inputs, add_track, set_input, arm, start or stop."
+     "description": "\"1-2\" for a stereo pair, \"1\" for one channel. Default: the first pair."
     },
     "bars": {
      "type": "number",
      "description": "start: stop the take automatically after this many bars."
     },
-    "channels": {
-     "description": "\"1-2\" for a stereo pair, \"1\" for one channel. Default: the first pair.",
-     "type": "string"
+    "monitor": {
+     "type": "boolean",
+     "description": "Hear the input through the app while armed. Default off: instruments like the MPC monitor themselves without delay."
+    },
+    "on": {
+     "description": "arm: true arms the track, false disarms it.",
+     "type": "boolean"
     },
     "input": {
      "description": "Input name from list_inputs (case-insensitive, partial is fine).",
      "type": "string"
     },
-    "monitor": {
-     "description": "Hear the input through the app while armed. Default off: instruments like the MPC monitor themselves without delay.",
-     "type": "boolean"
-    },
-    "on": {
-     "type": "boolean",
-     "description": "arm: true arms the track, false disarms it."
-    },
     "track": {
-     "description": "Track: its number from the top (\"3\"), or its quoted internal name.",
-     "type": "string"
+     "type": "string",
+     "description": "Track: its number from the top (\"3\"), or its quoted internal name."
     }
-   },
-   "required": [
-    "action"
-   ],
-   "type": "object"
-  },
-  "annotations": {
-   "destructiveHint": false,
-   "openWorldHint": false,
-   "readOnlyHint": false
+   }
   }
  },
  {
-  "name": "export",
-  "description": "Export the song: bounce it to an audio file with tags and optional stems, or export stems, MIDI and a .dawproject for other DAWs. Use it when the song is finished or the user wants to continue in another DAW. Writes new files in a folder on this Mac and does not change the song.\nsong: Bounce the finished song to an audio file in a folder on this Mac (absolute path), optionally with stems. Anything left out is taken from the last bounce; tags are saved with the project. Needs folder.\nfor_daws: Export the song for other DAWs (Logic, Ableton, FL Studio, Bitwig, Studio One, Cubase) into a new folder \"<song> for DAWs\" inside folder (absolute path; default: the last bounce folder): a WAV stem per track as heard, the master, a MIDI file with every notes part (drums in General MIDI) and section markers, and a .dawproject with the stems and the notes. Plugins and effects travel only as sound in the stems. Returns the folder.",
   "inputSchema": {
    "properties": {
-    "action": {
-     "enum": [
-      "song",
-      "for_daws"
-     ],
+    "folder": {
+     "description": "Absolute path of the folder to write to.",
+     "type": "string"
+    },
+    "track": {
      "type": "string",
-     "description": "song bounces to one audio file, for_daws exports for Logic, Ableton, FL Studio and others."
+     "description": "Tag: track number on the album."
+    },
+    "composer": {
+     "description": "Tag: composer.",
+     "type": "string"
+    },
+    "artist": {
+     "description": "Tag: artist.",
+     "type": "string"
+    },
+    "comment": {
+     "description": "Tag: comment.",
+     "type": "string"
+    },
+    "format": {
+     "type": "string",
+     "description": "song: audio format.",
+     "enum": [
+      "wav",
+      "mp3",
+      "flac",
+      "aac",
+      "aiff"
+     ]
+    },
+    "genre": {
+     "type": "string",
+     "description": "Tag: genre."
+    },
+    "year": {
+     "description": "Tag: year.",
+     "type": "string"
+    },
+    "artwork": {
+     "type": "string",
+     "description": "Absolute path to a picture, or draw: pixel cover with an animal from the song"
+    },
+    "name": {
+     "description": "File name without extension",
+     "type": "string"
+    },
+    "sample_rate": {
+     "type": "integer",
+     "description": "song: sample rate in Hz.",
+     "enum": [
+      44100,
+      48000,
+      96000
+     ]
+    },
+    "kbps": {
+     "description": "song: bitrate for mp3 and aac.",
+     "enum": [
+      128,
+      192,
+      256,
+      320
+     ],
+     "type": "integer"
+    },
+    "title": {
+     "type": "string",
+     "description": "Tag: song title."
     },
     "album": {
      "type": "string",
      "description": "Tag: album."
     },
-    "artist": {
-     "type": "string",
-     "description": "Tag: artist."
+    "stems": {
+     "type": "boolean",
+     "description": "song: true also writes one file per track."
     },
-    "artwork": {
-     "description": "Absolute path to a picture, or draw: pixel cover with an animal from the song",
+    "copyright": {
+     "description": "Tag: copyright.",
      "type": "string"
     },
     "bits": {
@@ -1851,78 +1919,16 @@
       24,
       32
      ],
-     "type": "integer",
-     "description": "song: bit depth for wav, aiff and flac."
+     "description": "song: bit depth for wav, aiff and flac.",
+     "type": "integer"
     },
-    "comment": {
-     "type": "string",
-     "description": "Tag: comment."
-    },
-    "composer": {
-     "type": "string",
-     "description": "Tag: composer."
-    },
-    "copyright": {
-     "type": "string",
-     "description": "Tag: copyright."
-    },
-    "folder": {
-     "type": "string",
-     "description": "Absolute path of the folder to write to."
-    },
-    "format": {
+    "action": {
      "enum": [
-      "wav",
-      "mp3",
-      "flac",
-      "aac",
-      "aiff"
+      "song",
+      "for_daws"
      ],
-     "type": "string",
-     "description": "song: audio format."
-    },
-    "genre": {
-     "type": "string",
-     "description": "Tag: genre."
-    },
-    "kbps": {
-     "enum": [
-      128,
-      192,
-      256,
-      320
-     ],
-     "type": "integer",
-     "description": "song: bitrate for mp3 and aac."
-    },
-    "name": {
-     "description": "File name without extension",
+     "description": "song bounces to one audio file, for_daws exports for Logic, Ableton, FL Studio and others.",
      "type": "string"
-    },
-    "sample_rate": {
-     "enum": [
-      44100,
-      48000,
-      96000
-     ],
-     "type": "integer",
-     "description": "song: sample rate in Hz."
-    },
-    "stems": {
-     "type": "boolean",
-     "description": "song: true also writes one file per track."
-    },
-    "title": {
-     "type": "string",
-     "description": "Tag: song title."
-    },
-    "track": {
-     "type": "string",
-     "description": "Tag: track number on the album."
-    },
-    "year": {
-     "type": "string",
-     "description": "Tag: year."
     }
    },
    "required": [
@@ -1930,44 +1936,19 @@
    ],
    "type": "object"
   },
+  "description": "Export the song: bounce it to an audio file with tags and optional stems, or export stems, MIDI and a .dawproject for other DAWs. Run measure action release first. Use it when the song is finished or the user wants to continue in another DAW. Writes new files in a folder on this Mac and does not change the song.\nsong: Bounce the finished song to an audio file in a folder on this Mac (absolute path), optionally with stems. Call measure action release first and fix what fails. Anything left out is taken from the last bounce; tags are saved with the project. Needs folder.\nfor_daws: Export the song for other DAWs (Logic, Ableton, FL Studio, Bitwig, Studio One, Cubase) into a new folder \"<song> for DAWs\" inside folder (absolute path; default: the last bounce folder): a WAV stem per track as heard, the master, a MIDI file with every notes part (drums in General MIDI) and section markers, and a .dawproject with the stems and the notes. Plugins and effects travel only as sound in the stems. Returns the folder.",
   "annotations": {
    "destructiveHint": true,
    "openWorldHint": false,
    "readOnlyHint": false
-  }
+  },
+  "name": "export"
  },
  {
-  "name": "project",
   "description": "Manage the project file: list projects and templates, start a new one, open, save, or import a MIDI, DAWproject or Ableton file into the song. New and open replace the open song (the app asks the user about unsaved edits).\nlist: The open project (and whether it is still untitled), recent projects and the templates for a new project.\nnew: Start a new project from a template: empty, demo (the built-in demo), or a genre starter (boom_bap, lofi, jazz_hop, chill) with a full Dusk 16 kit, chords, bass, intro/verse/hook and the genre's mix style. If the open untitled project has edits, the app asks the user whether to keep it. Building takes a few seconds: call get_project after. Needs template.\nopen: Open a recent project by name, or any project folder by path. Needs project.\nsave: Save the project. An untitled project needs a name and goes to ~/Music/LofiDAW/<name>.lofi; with a name, a saved project is saved as a copy under that name and the app continues in the copy. Without a name, waits until the last edit is on disk.\nimport: Open a MIDI file (.mid), a DAWproject (.dawproject from Bitwig, Studio One or Cubase) or an Ableton Live set (.als) from this Mac (absolute path) into the song: each part becomes a track (drums on Dusk 16 by General MIDI, Drum Rack tracks too, the rest on Keys), audio clips become audio tracks. In an empty song the tempo comes from the file. Logic and FL Studio projects themselves can't be read: export MIDI or stems from them first. Needs path.",
   "inputSchema": {
+   "type": "object",
    "properties": {
-    "action": {
-     "enum": [
-      "list",
-      "new",
-      "open",
-      "save",
-      "import"
-     ],
-     "type": "string",
-     "description": "What to do: list, new, open, save or import."
-    },
-    "at_bar": {
-     "description": "Where the parts start. Bars count from 1 like the app display.",
-     "type": "number"
-    },
-    "name": {
-     "type": "string",
-     "description": "save: project name; saves a copy under that name."
-    },
-    "path": {
-     "type": "string",
-     "description": "import: absolute path of a .mid, .dawproject or .als file."
-    },
-    "project": {
-     "description": "Name from list_projects, or a folder path.",
-     "type": "string"
-    },
     "template": {
      "enum": [
       "empty",
@@ -1979,38 +1960,135 @@
      ],
      "type": "string",
      "description": "new: empty, demo, or a genre starter (boom_bap, lofi, jazz_hop, chill)."
+    },
+    "name": {
+     "type": "string",
+     "description": "save: project name; saves a copy under that name."
+    },
+    "path": {
+     "description": "import: absolute path of a .mid, .dawproject or .als file.",
+     "type": "string"
+    },
+    "action": {
+     "type": "string",
+     "enum": [
+      "list",
+      "new",
+      "open",
+      "save",
+      "import"
+     ],
+     "description": "What to do: list, new, open, save or import."
+    },
+    "at_bar": {
+     "type": "number",
+     "description": "Where the parts start. Bars count from 1 like the app display."
+    },
+    "project": {
+     "type": "string",
+     "description": "Name from list_projects, or a folder path."
     }
    },
    "required": [
     "action"
-   ],
-   "type": "object"
+   ]
   },
   "annotations": {
+   "readOnlyHint": false,
    "destructiveHint": true,
+   "openWorldHint": false
+  },
+  "name": "project"
+ },
+ {
+  "name": "measure",
+  "description": "Measure how the song sounds now, the agent's ears: loudness and peaks, tonal balance against a style, tracks masking each other, or a release check before export. Use it before and after mixing moves to verify them instead of guessing. Reads only: nothing changes and there is nothing to undo.\nmix: Measure loudness and peaks of the master or one track as it sounds now: integrated LUFS, short-term max, LRA, sample and true peak, RMS, crest factor, stereo correlation and how much quieter it gets in mono. Returns JSON.\nspectrum: Measure the tonal balance of the master or one track: level of 8 bands (sub to air), each band's share of the energy, spectral tilt and centroid. With a style, also the target share of each band for that mix style and the deviation from it. Returns JSON.\nconflicts: Find tracks masking each other: per band, pairs of audible tracks that play at the same time within 6 dB of each other, with severity and a suggested fix (an EQ cut on the track the band matters less to, a sidechain for bass under the kick, never processing on drums). Returns JSON.\nrelease: Check the song before export: master true peak at or below -1 dBTP, no clipping, mono compatibility, loudness in the style's range, drums not squashed, no silent tracks, empty or missing regions. Returns pass or fail with a fix for every problem.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "target": {
+     "type": "string",
+     "description": "mix and spectrum: \"master\" for the whole mix, or a track number or name for its processed stem. Default master."
+    },
+    "action": {
+     "type": "string",
+     "enum": [
+      "mix",
+      "spectrum",
+      "conflicts",
+      "release"
+     ],
+     "description": "mix measures loudness, peaks and stereo; spectrum the 8 bands; conflicts the masking pairs with fixes; release the export checklist."
+    },
+    "to_bar": {
+     "description": "Bar where measuring stops, exclusive. Default: song end.",
+     "type": "number"
+    },
+    "style": {
+     "enum": [
+      "boom_bap",
+      "boom_bap_dusty",
+      "boom_bap_modern",
+      "boom_bap_jazzy",
+      "hard",
+      "lofi",
+      "lofi_cassette",
+      "lofi_vinyl",
+      "lofi_bedroom",
+      "lofi_rainy",
+      "jazzhop_smoky",
+      "jazzhop_late",
+      "jazzhop_sunset",
+      "chill",
+      "chill_sunny",
+      "chill_airy",
+      "soul_vintage",
+      "soul_neo",
+      "trap_modern",
+      "trap_dark",
+      "rock_classic",
+      "rock_garage",
+      "rock_indie",
+      "rock_punk",
+      "retro_8bit",
+      "retro_radio",
+      "retro_record",
+      "ambient_tape",
+      "ambient_space"
+     ],
+     "type": "string",
+     "description": "spectrum: mix style whose target curve to compare with. release: style whose loudness range to check, default the last used."
+    },
+    "from_bar": {
+     "type": "number",
+     "description": "First bar to measure, counted from 1 like the app. Default: song start."
+    }
+   },
+   "required": [
+    "action"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
    "openWorldHint": false,
-   "readOnlyHint": false
+   "destructiveHint": false
   }
  },
  {
-  "name": "settings",
   "description": "Read or change app settings, or show the Settings window. Get lists every setting with its id, value and allowed values; set changes one of them. Use it only when the user asks to change how the app looks or works.\nget: Every app setting with its current value and allowed values: look, display, blocks, timeline, audio devices, MIDI, effects list, mixer.\nset: Change one app setting. Ids and allowed values come from settings action get. Needs id, value.\nopen: Show the Settings window to the user, on a section.",
   "inputSchema": {
+   "type": "object",
    "properties": {
-    "action": {
-     "enum": [
-      "get",
-      "set",
-      "open"
-     ],
-     "type": "string",
-     "description": "get, set or open."
-    },
     "id": {
      "type": "string",
      "description": "set: setting id from settings action get."
     },
+    "value": {
+     "type": "string",
+     "description": "set: new value, one of the allowed values from settings action get."
+    },
     "section": {
+     "type": "string",
      "enum": [
       "general",
       "appearance",
@@ -2023,23 +2101,27 @@
       "mixer",
       "ai"
      ],
-     "type": "string",
      "description": "open: which Settings section to show."
     },
-    "value": {
+    "action": {
      "type": "string",
-     "description": "set: new value, one of the allowed values from settings action get."
+     "description": "get, set or open.",
+     "enum": [
+      "get",
+      "set",
+      "open"
+     ]
     }
    },
    "required": [
     "action"
-   ],
-   "type": "object"
+   ]
   },
   "annotations": {
-   "destructiveHint": false,
    "openWorldHint": false,
+   "destructiveHint": false,
    "readOnlyHint": false
-  }
+  },
+  "name": "settings"
  }
 ]
