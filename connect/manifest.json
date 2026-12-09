@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "lofidaw",
   "display_name": "Lofi DAW",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Make lofi and boom bap beats by talking: Claude edits the song open in Lofi DAW.",
   "long_description": "Claude writes notes, drums and chords, arranges sections, picks sounds, adds effects, mixes and masters the song you have open in Lofi DAW, a free beat-making app for Mac. Nothing is generated: every sound comes from your own instruments and samples. Every edit can be undone with ⌘Z. Lofi DAW has to be installed and open.",
   "author": {

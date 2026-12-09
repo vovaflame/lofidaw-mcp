@@ -3,7 +3,7 @@
   "name": "io.github.vovaflame/lofidaw",
   "title": "Lofi DAW",
   "description": "Make lofi and boom bap beats in Lofi DAW for Mac: notes, drums, chords, effects, mix",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "websiteUrl": "https://lofidaw.com",
   "repository": {
     "url": "https://github.com/vovaflame/lofidaw-mcp",
@@ -21,11 +21,27 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/vovaflame/lofidaw-mcp/releases/download/v1.2.0/lofidaw-mcp.mcpb",
-      "fileSha256": "bea6472e2b68c67f60347d07f9d23af5bab277d136eb19d88a7a99bac1f90a1a",
+      "identifier": "https://github.com/vovaflame/lofidaw-mcp/releases/download/v1.3.0/lofidaw-mcp.mcpb",
+      "fileSha256": "08dd1505666c01e029e447aad99ae832ebe85085b0863312d0258ec248722c91",
       "transport": {
         "type": "stdio"
       }
+    },
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/vovaflame/lofidaw-mcp:1.3.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "LOFIDAW_MCP_URL",
+          "description": "Address of the Lofi DAW app's local MCP endpoint. From Docker Desktop on the same Mac the app is reached through host.docker.internal.",
+          "default": "http://host.docker.internal:47863/mcp",
+          "isRequired": false,
+          "format": "string"
+        }
+      ]
     }
   ]
 }
